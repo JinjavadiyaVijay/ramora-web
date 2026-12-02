@@ -25,6 +25,8 @@ One finding changes the launch plan: **`ramora.com` is registered at IONOS since
 | [04-deployment.md](04-deployment.md) | Domain and DNS findings, hosting, cutover steps, launch checklist, rollback, access needed |
 | [05-roadmap-and-risks.md](05-roadmap-and-risks.md) | Phases, risks, assumptions, what was not verified |
 | [06-plan-review.md](06-plan-review.md) | The independent review and the twelve changes it caused |
+| [07-seo-and-brand-research.md](07-seo-and-brand-research.md) | Keyword per page, blog plan, SEO checklist, and what US, UK and Japanese engineering brands do |
+| [08-cinematic-experience.md](08-cinematic-experience.md) | Cinematic and interactive scroll experiences: sites inspected, how they work, ranked opportunities for Ramora. Awaiting a decision |
 
 ## Decisions needed before building
 

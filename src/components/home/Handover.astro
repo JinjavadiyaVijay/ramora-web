@@ -1,0 +1,111 @@
+---
+// Scene 7. The one full-colour scene: what the client owns at the end.
+const owned = ['Source code', 'Schematics', 'PCB files', 'Documentation', 'IP'];
+---
+
+<section class="scene yours" id="yours" data-scene>
+  <div class="yours__mq" aria-hidden="true">
+    <div class="yours__run">
+      {[0, 1].map(() => owned.map((w, i) => <span class:list={{ o: i % 2 === 1 }}>{w}</span>))}
+    </div>
+  </div>
+
+  <div class="wrap yours__in">
+    <div>
+      <p class="label" data-in>Handover</p>
+      <h2 data-in style="--d:1">What we build for you is yours.</h2>
+    </div>
+    <div class="yours__side">
+      <p data-in style="--d:2">
+        Source code, schematics, PCB design files, documentation and the intellectual property, transferred in full when
+        the project completes. Written so another engineer could pick it up without us. NDA on request.
+      </p>
+      <p class="yours__cta" data-in style="--d:3">
+        <a class="btn" href="/contact/">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="/how-we-work/">How we work</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .yours {
+    background: var(--signal);
+    color: var(--ink);
+    align-content: center;
+    gap: var(--s-7);
+    overflow: clip;
+  }
+  .yours .label {
+    color: var(--ink);
+  }
+  .yours__mq {
+    overflow: hidden;
+    border-block: 1px solid var(--ink);
+    padding-block: var(--s-3);
+  }
+  .yours__run {
+    display: flex;
+    width: max-content;
+    animation: run 32s linear infinite;
+  }
+  .yours__run span {
+    padding-right: 0.45em;
+    font-size: clamp(3.5rem, 1rem + 9vw, 8.5rem);
+    font-weight: 800;
+    font-stretch: 62%;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .yours__run span::after {
+    content: '·';
+    padding-left: 0.45em;
+  }
+  .yours__run .o {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ink);
+  }
+  .yours__run .o::after {
+    color: var(--ink);
+    -webkit-text-stroke: 0;
+  }
+  @keyframes run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .yours__in {
+    display: grid;
+    gap: var(--s-6);
+  }
+  h2 {
+    max-width: 9em;
+    margin-top: var(--s-3);
+    font-size: var(--t-2xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.92;
+  }
+  .yours__side p {
+    max-width: 30em;
+    font-size: var(--t-md);
+    line-height: 1.4;
+  }
+  .yours__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .yours .btn--ghost {
+    border-color: var(--ink);
+  }
+  @media (min-width: 60rem) {
+    .yours__in {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: var(--s-8);
+    }
+  }
+</style>

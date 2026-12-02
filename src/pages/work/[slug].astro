@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
 import { site } from '../../config/site';
 
 export async function getStaticPaths() {
@@ -43,6 +44,10 @@ const schema = [
   <section class="case">
     <div class="wrap case__grid">
       <aside class="case__info">
+        <figure class="case__art">
+          <ProjectArt slug={entry.id} />
+          <figcaption class="label">Diagram, not a product photo</figcaption>
+        </figure>
         <p class="label">Project information</p>
         <table class="spec">
           <tbody>
@@ -133,6 +138,14 @@ const schema = [
   }
   .case__info .label {
     margin-bottom: var(--s-3);
+  }
+  .case__art {
+    margin: 0 0 var(--s-6);
+    padding: var(--s-4);
+    border: 1px solid var(--ink);
+  }
+  .case__art figcaption {
+    margin: var(--s-2) 0 0;
   }
   .case__body .prose {
     font-size: var(--t-md);

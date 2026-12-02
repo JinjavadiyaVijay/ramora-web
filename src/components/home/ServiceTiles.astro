@@ -1,0 +1,169 @@
+---
+// Scene 3. Six tiles; each icon is one path that draws itself when the scene arrives.
+import { services } from '../../data/services';
+
+const icons: Record<string, string> = {
+  firmware: 'M2 38h22l3-28 3 28h30l3-28 3 28h28',
+  'bluetooth-le':
+    'M4 24a4 4 0 1 0 8 0a4 4 0 1 0-8 0M24 14a14 14 0 0 1 0 20M36 8a22 22 0 0 1 0 32M48 2a30 30 0 0 1 0 44M80 24a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+  'iot-systems': 'M4 30h14v12H4zM18 36h16M34 40l10-26 10 26M39 28h10M54 36h12M70 40a8 8 0 0 1 1-16 11 11 0 0 1 20 4 6 6 0 0 1-1 12z',
+  'hardware-design': 'M34 12h28v24H34zM34 18H16V6M34 30H10M62 18h20v24M62 30h14M42 12V4M54 36v8',
+  'mobile-apps': 'M38 2h20a5 5 0 0 1 5 5v34a5 5 0 0 1-5 5H38a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM41 36v-8M48 36V14M55 36V22M8 24h14M74 24h14',
+  'web-dashboards': 'M6 6h84v36H6zM6 14h84M14 34l14-10 12 6 16-14 12 8 14-8',
+};
+---
+
+<section class="scene tiles" id="services" data-scene>
+  <div class="wrap scene__in">
+    <header class="tiles__head">
+      <div>
+        <p class="label" data-in>Services</p>
+        <h2 data-in style="--d:1">Six disciplines. One conversation.</h2>
+      </div>
+      <a class="tiles__all" href="/services/" data-in style="--d:2">All services <span aria-hidden="true">→</span></a>
+    </header>
+
+    <ul class="tiles__grid">
+      {
+        services.map((s, i) => (
+          <li data-in style={`--d:${i + 2}`}>
+            <a class="tile" href={`/services/${s.slug}/`}>
+              <span class="tile__top">
+                <span class="label">0{i + 1}</span>
+                <svg viewBox="0 0 96 48" aria-hidden="true">
+                  <path d={icons[s.slug]} pathLength="1" style={`--d:${i + 2}`} />
+                </svg>
+              </span>
+              <span class="tile__name">{s.name}</span>
+              <span class="tile__claim">{s.claim}</span>
+              <span class="tile__go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tiles__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+  h2 {
+    margin-top: var(--s-3);
+    font-weight: 800;
+    font-stretch: 70%;
+  }
+  .tiles__all {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .tiles__grid {
+    display: grid;
+    gap: 1px;
+    background: var(--ink);
+    border: 1px solid var(--ink);
+  }
+  .tile {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    height: 100%;
+    min-height: 11.5rem;
+    padding: var(--s-5);
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+      background-color 350ms var(--ease),
+      color 350ms var(--ease);
+  }
+  .tile__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: var(--s-3);
+  }
+  .tile svg {
+    width: 6rem;
+    height: 3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    overflow: visible;
+    transition: stroke 350ms var(--ease);
+  }
+  .tile__name {
+    font-size: var(--t-lg);
+    font-weight: 750;
+    font-stretch: 74%;
+    line-height: 1;
+  }
+  .tile__claim {
+    max-width: 24em;
+    font-size: var(--t-sm);
+    color: var(--muted);
+    transition: color 350ms var(--ease);
+  }
+  .tile__go {
+    position: absolute;
+    right: var(--s-5);
+    bottom: var(--s-4);
+    font-size: 1.4rem;
+    opacity: 0;
+    transform: translateX(-0.8rem);
+    transition:
+      opacity 300ms var(--ease),
+      transform 300ms var(--ease);
+  }
+  .tile:hover,
+  .tile:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .tile:hover .label,
+  .tile:hover .tile__claim,
+  .tile:focus-visible .label,
+  .tile:focus-visible .tile__claim {
+    color: var(--rule);
+  }
+  .tile:hover svg,
+  .tile:focus-visible svg {
+    stroke: var(--signal-bright);
+  }
+  .tile:hover .tile__go,
+  .tile:focus-visible .tile__go {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .tile svg path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1400ms var(--ease);
+      transition-delay: calc(var(--d) * 90ms + 300ms);
+    }
+    :global(.js) .tiles.is-in .tile svg path {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (min-width: 40rem) {
+    .tiles__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 60rem) {
+    .tiles__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

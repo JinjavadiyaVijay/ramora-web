@@ -1,0 +1,187 @@
+---
+// Scene 6. On a wide screen the scene pins and the row of projects slides sideways as
+// you scroll. On a phone, or without JavaScript, the row is swiped by hand.
+import { getCollection } from 'astro:content';
+import ProjectArt from '../ProjectArt.astro';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).slice(0, 6);
+const steps = 3;
+---
+
+<section class="scene reel on-deep" id="work" data-scene data-pin={steps} style={`--steps:${steps}`}>
+  {Array.from({ length: steps }, (_, k) => <i class="snap" style={`--k:${k}`} />)}
+
+  <div class="reel__pin">
+    <div class="wrap">
+      <header class="reel__head">
+        <div>
+          <p class="label" data-in>Selected work</p>
+          <h2 data-in style="--d:1">Built for water, weather and distance.</h2>
+        </div>
+        <a class="btn" href="/work/" data-in style="--d:2">All projects <span class="arrow" aria-hidden="true">→</span></a>
+      </header>
+
+      <div class="reel__view" data-in style="--d:3">
+        <ul class="reel__track">
+          {
+            work.map((entry, i) => (
+              <li>
+                <a class="card" href={`/work/${entry.id}/`}>
+                  <span class="card__art">
+                    <span class="label card__n">{String(i + 1).padStart(2, '0')}</span>
+                    <ProjectArt slug={entry.id} />
+                  </span>
+                  <span class="label">{entry.data.sector}</span>
+                  <span class="card__title">{entry.data.title}</span>
+                  <span class="card__line">{entry.data.line}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="reel__bar" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reel {
+    background: var(--deep);
+    color: var(--on-deep);
+    overflow-x: clip;
+    --art-accent: var(--signal-bright);
+    --art-bg: var(--deep-raised);
+  }
+  .snap {
+    display: none;
+  }
+  .reel__pin {
+    padding-block: var(--s-8);
+  }
+  .reel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+  h2 {
+    margin-top: var(--s-3);
+    font-weight: 800;
+    font-stretch: 70%;
+  }
+  .reel__view {
+    container-type: inline-size;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-right: calc(var(--gutter) * -1);
+  }
+  .reel__track {
+    display: flex;
+    gap: var(--s-5);
+    width: max-content;
+    padding-right: var(--gutter);
+  }
+  .reel__track li {
+    scroll-snap-align: start;
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+    width: min(21rem, 78vw);
+    color: var(--on-deep);
+    text-decoration: none;
+  }
+  .card__art {
+    position: relative;
+    display: block;
+    margin-bottom: var(--s-3);
+    padding: var(--s-4);
+    border: 1px solid var(--deep-rule);
+    background: var(--deep-raised);
+    color: var(--on-deep-muted);
+    transition:
+      border-color 350ms var(--ease),
+      color 350ms var(--ease),
+      transform 500ms var(--ease);
+  }
+  .card__n {
+    position: absolute;
+    top: var(--s-3);
+    left: var(--s-3);
+  }
+  .card__title {
+    font-size: var(--t-md);
+    font-weight: 700;
+    font-stretch: 80%;
+    line-height: 1.1;
+  }
+  .card__line {
+    font-size: var(--t-sm);
+    color: var(--on-deep-muted);
+  }
+  .card:hover .card__art,
+  .card:focus-visible .card__art {
+    border-color: var(--on-deep);
+    color: var(--on-deep);
+    transform: translateY(-6px);
+  }
+  .reel__bar {
+    display: none;
+  }
+
+  @media (min-width: 60rem) and (min-height: 40rem) {
+    :global(.js) .reel {
+      display: block;
+      height: calc(var(--steps) * 100svh);
+      min-height: 0;
+      padding-top: 0;
+      scroll-snap-align: none;
+    }
+    :global(.js) .snap {
+      display: block;
+      position: absolute;
+      top: calc(var(--k) * 100svh);
+      left: 0;
+      width: 1px;
+      height: 100svh;
+      pointer-events: none;
+    }
+    :global(.js) .reel__pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding-block: var(--hdr) 0;
+      display: grid;
+      align-items: center;
+    }
+    :global(.js) .reel__view {
+      overflow: visible;
+      margin-right: 0;
+    }
+    :global(.js) .reel__track {
+      padding-right: 0;
+      /* slides from its first card to its last across the pinned scroll */
+      transform: translateX(calc(var(--p, 0) * (100cqw - 100%)));
+    }
+    :global(.js) .reel__bar {
+      display: block;
+      height: 1px;
+      margin-top: var(--s-6);
+      background: var(--deep-rule);
+    }
+    :global(.js) .reel__bar i {
+      display: block;
+      height: 3px;
+      margin-top: -1px;
+      background: var(--signal-bright);
+      transform-origin: left;
+      transform: scaleX(calc(0.12 + 0.88 * var(--p, 0)));
+    }
+  }
+</style>

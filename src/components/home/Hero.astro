@@ -1,0 +1,391 @@
+---
+// Scene 1. The drawing is an illustration, not a product photo, and says so in its caption.
+// The depth formula is repeated in the script below so the first frame matches the live one.
+const depthAt = (i: number) => 18 + 6 * Math.sin(i / 3.2) + 1.5 * Math.sin(i * 1.7);
+const seed = Array.from({ length: 24 }, (_, i) => depthAt(i));
+const spark = seed.map((v, i) => `${(20 + (i * 128) / 23).toFixed(1)},${(152 + ((v - 8) / 20) * 54).toFixed(1)}`).join(' ');
+const last = seed[seed.length - 1];
+---
+
+<section class="scene hero" id="top" data-scene>
+  <div class="wrap hero__in">
+    <div class="hero__text">
+      <p class="label" data-in>Embedded · Bluetooth LE · IoT · Mobile · Web</p>
+      <h1 class="hero__title">
+        <span class="ln" style="--d:0"><span>The device</span></span>{' '}
+        <span class="ln" style="--d:1"><span>and its app,</span></span>{' '}
+        <span class="ln" style="--d:2"><span>built by one team.</span></span>
+      </h1>
+      <p class="lede" data-in style="--d:5">
+        Firmware, hardware, Bluetooth, and the mobile and web software that talks to it. One engineering team in Rajkot,
+        India, building connected products for companies overseas.
+      </p>
+      <div class="hero__cta" data-in style="--d:7">
+        <a class="btn" href="/contact/">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="/work/">See the work</a>
+      </div>
+    </div>
+
+    <figure class="hero__art" data-hero-art>
+      <svg viewBox="0 0 520 520" role="img" aria-label="Illustration: a sealed sensor under water sends a depth reading to a phone app.">
+        <g class="ruler">
+          <path d="M36 70V450" />
+          {
+            [0, 1, 2, 3, 4].map((i) => (
+              <>
+                <path d={`M36 ${70 + i * 95}h10`} />
+                <text x="52" y={74 + i * 95}>{i * 10} m</text>
+              </>
+            ))
+          }
+          <path class="mark" data-mark d="M34 0l-12-7v14z" style={`transform:translateY(${(70 + last * 9.5).toFixed(1)}px)`} />
+        </g>
+
+        <g class="px1">
+          <g class="rings">
+            <circle cx="200" cy="380" r="70" /><circle cx="200" cy="380" r="125" /><circle cx="200" cy="380" r="180" />
+            <circle cx="200" cy="380" r="235" />
+          </g>
+          <circle class="ping" cx="200" cy="380" r="235" />
+          <circle class="ping" cx="200" cy="380" r="235" style="animation-delay:-1.4s" />
+          <circle class="ping" cx="200" cy="380" r="235" style="animation-delay:-2.8s" />
+        </g>
+
+        <path class="link" d="M200 336C200 246 250 204 316 198" />
+
+        <g transform="translate(100 320)">
+          <g class="px2">
+            <g class="float-a">
+              <path class="solid" d="M4 50v36c0 26 43 46 96 46s96-20 96-46V50" />
+              <ellipse class="solid" cx="100" cy="50" rx="96" ry="44" />
+              <ellipse cx="100" cy="50" rx="66" ry="30" />
+              <ellipse cx="100" cy="50" rx="18" ry="8" />
+              <circle class="led" cx="152" cy="50" r="4" />
+              <path d="M22 92v16M40 103v16M58 110v16M142 110v16M160 103v16M178 92v16" />
+            </g>
+          </g>
+        </g>
+
+        <g transform="translate(322 52) rotate(5)">
+          <g class="px3">
+            <g class="float-b">
+              <rect class="phone" width="168" height="320" rx="24" />
+              <rect class="notch" x="60" y="13" width="48" height="6" rx="3" />
+              <text class="t-label" x="20" y="58">DEPTH</text>
+              <text class="t-big" x="18" y="114" data-depth>{last.toFixed(1)}</text>
+              <text class="t-label" x="20" y="136">METRES</text>
+              <polyline class="spark" data-spark points={spark} />
+              <path class="div" d="M20 224H148" />
+              <text class="t-label" x="20" y="248">TEMP</text>
+              <text class="t-val" x="148" y="248" text-anchor="end" data-temp>{(15.6 - last * 0.04).toFixed(1)} °C</text>
+              <path class="div" d="M20 264H148" />
+              <circle class="live" cx="24" cy="286" r="4" />
+              <text class="t-label" x="36" y="290">SYNCED</text>
+            </g>
+          </g>
+        </g>
+
+        <g class="note">
+          <path d="M300 404h34" />
+          <text x="340" y="400">DEVICE</text>
+          <text x="340" y="416" class="dim">Sensor · firmware · radio</text>
+          <path d="M290 112h28" />
+          <text x="284" y="108" text-anchor="end">APP</text>
+          <text x="284" y="124" text-anchor="end" class="dim">Pairing · sync · updates</text>
+        </g>
+      </svg>
+      <figcaption class="label">Illustration · simulated reading</figcaption>
+    </figure>
+  </div>
+
+  <a class="hero__cue label" href="#layers" data-in style="--d:10">Scroll <i aria-hidden="true"></i></a>
+</section>
+
+<script>
+  const art = document.querySelector<HTMLElement>('[data-hero-art]');
+  if (art) {
+    const depthAt = (i: number) => 18 + 6 * Math.sin(i / 3.2) + 1.5 * Math.sin(i * 1.7);
+    const data = Array.from({ length: 24 }, (_, i) => depthAt(i));
+    let i = 24;
+    const q = (k: string) => art.querySelector<SVGElement>(`[data-${k}]`)!;
+
+    const tick = () => {
+      if (document.hidden) return;
+      data.push(depthAt(i++));
+      data.shift();
+      const d = data[data.length - 1];
+      q('depth').textContent = d.toFixed(1);
+      q('temp').textContent = `${(15.6 - d * 0.04).toFixed(1)} °C`;
+      q('mark').style.transform = `translateY(${(70 + d * 9.5).toFixed(1)}px)`;
+      q('spark').setAttribute(
+        'points',
+        data.map((v, k) => `${(20 + (k * 128) / 23).toFixed(1)},${(152 + ((v - 8) / 20) * 54).toFixed(1)}`).join(' '),
+      );
+    };
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      setInterval(tick, 1200);
+      if (matchMedia('(pointer: fine)').matches) {
+        const hero = art.closest<HTMLElement>('.hero')!;
+        hero.addEventListener('pointermove', (e) => {
+          hero.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+          hero.style.setProperty('--my', ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+        });
+      }
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    overflow: clip;
+  }
+  .hero__in {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .hero__title {
+    margin-block: var(--s-5);
+    font-size: clamp(2.9rem, 0.6rem + 5.2vw, 5rem);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .hero__art {
+    margin: 0;
+    max-width: 30rem;
+    justify-self: center;
+    width: 100%;
+  }
+  .hero__art svg {
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .hero__art figcaption {
+    margin-top: var(--s-2);
+    text-align: right;
+  }
+  .hero__cue {
+    display: none;
+  }
+
+  /* drawing */
+  text {
+    stroke: none;
+    fill: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .ruler path,
+  .ruler text {
+    stroke-width: 1;
+    fill: var(--muted);
+  }
+  .ruler path {
+    fill: none;
+    stroke: var(--border);
+  }
+  .ruler .mark {
+    fill: var(--signal);
+    stroke: none;
+    transition: transform 1.2s linear;
+  }
+  .rings circle {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .ping {
+    stroke: var(--signal);
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ping 4.2s linear infinite;
+  }
+  .link {
+    stroke: var(--signal);
+    stroke-width: 2;
+    stroke-dasharray: 3 9;
+    stroke-linecap: round;
+    animation: march 0.9s linear infinite;
+  }
+  .solid {
+    fill: var(--paper);
+  }
+  .led {
+    fill: var(--signal);
+    stroke: none;
+    animation: blink 1.2s steps(2, jump-none) infinite;
+  }
+  .phone {
+    fill: var(--deep);
+  }
+  .notch {
+    fill: var(--deep-rule);
+    stroke: none;
+  }
+  .t-label {
+    fill: var(--on-deep-muted);
+    font-size: 10px;
+  }
+  .t-big {
+    fill: var(--signal-bright);
+    font-family: var(--font-sans);
+    font-size: 58px;
+    font-weight: 800;
+    font-stretch: 70%;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-val {
+    fill: var(--on-deep);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .spark {
+    stroke: var(--on-deep);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .div {
+    stroke: var(--deep-rule);
+    stroke-width: 1;
+  }
+  .live {
+    fill: var(--signal-bright);
+    stroke: none;
+  }
+  .note path {
+    stroke-width: 1;
+  }
+  .note .dim {
+    fill: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .px1,
+  .px2,
+  .px3 {
+    transition: transform 500ms var(--ease);
+  }
+  .px1 {
+    transform: translate(calc(var(--mx, 0) * -4px), calc(var(--my, 0) * -4px));
+  }
+  .px2 {
+    transform: translate(calc(var(--mx, 0) * 8px), calc(var(--my, 0) * 8px));
+  }
+  .px3 {
+    transform: translate(calc(var(--mx, 0) * 16px), calc(var(--my, 0) * 16px));
+  }
+  .float-a {
+    animation: floaty 5s ease-in-out infinite alternate;
+  }
+  .float-b {
+    animation: floaty 7s ease-in-out -2s infinite alternate;
+  }
+
+  @keyframes ping {
+    from {
+      transform: scale(0.2);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  @keyframes march {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes floaty {
+    from {
+      transform: translateY(-5px);
+    }
+    to {
+      transform: translateY(5px);
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .hero__in {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--s-8);
+      padding-block: var(--s-7);
+    }
+    .ln {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      padding-bottom: 0.14em;
+      margin-bottom: -0.14em;
+    }
+    .ln > span {
+      display: block;
+    }
+    .hero__cue {
+      position: absolute;
+      left: var(--gutter);
+      bottom: var(--s-5);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-3);
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .hero__cue i {
+      width: 3rem;
+      height: 1px;
+      background: var(--border);
+      transform-origin: left;
+      animation: cue 2s var(--ease) infinite;
+    }
+    @keyframes cue {
+      from {
+        transform: scaleX(0);
+      }
+      60%,
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+
+  @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .ln > span {
+      transform: translateY(112%);
+      transition: transform 1000ms var(--ease);
+      transition-delay: calc(var(--d) * 110ms + 80ms);
+    }
+    :global(.js) .hero.is-in .ln > span {
+      transform: none;
+    }
+    :global(.js) .hero__art {
+      opacity: 0;
+      transform: translateY(2rem) scale(0.97);
+      transition:
+        opacity 1100ms var(--ease) 350ms,
+        transform 1100ms var(--ease) 350ms;
+    }
+    :global(.js) .hero.is-in .hero__art {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

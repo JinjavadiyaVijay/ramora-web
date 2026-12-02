@@ -95,12 +95,12 @@ const year = new Date().getFullYear();
   .ftr__muted {
     color: var(--on-deep-muted);
   }
-  .ftr a {
+  .ftr a:not(.btn) {
     color: var(--on-deep);
     text-decoration: none;
     border-bottom: 1px solid transparent;
   }
-  .ftr a:hover {
+  .ftr a:not(.btn):hover {
     border-bottom-color: var(--signal-bright);
   }
   .ftr__base {

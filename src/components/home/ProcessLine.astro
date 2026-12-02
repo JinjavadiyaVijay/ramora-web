@@ -1,0 +1,150 @@
+---
+// Scene 5. The line draws itself, then each step lands on it in order.
+const steps = [
+  { name: 'Requirements', out: 'A written scope you can check us against.' },
+  { name: 'Plan', out: 'Milestones, with a timeline and a cost for each.' },
+  { name: 'Prototype', out: 'Working hardware on the bench, talking to a first app build.' },
+  { name: 'Build', out: 'Weekly calls and a shared board. Builds you can try.' },
+  { name: 'Field test', out: 'The device used where it will live, and the fixes that follow.' },
+  { name: 'Handover', out: 'Source, design files, documentation and IP, transferred to you.' },
+];
+---
+
+<section class="scene proc" id="process" data-scene>
+  <div class="wrap scene__in">
+    <header class="proc__head">
+      <div>
+        <p class="label" data-in>How we work</p>
+        <h2 data-in style="--d:1">Six steps. Each one ends with something in your hands.</h2>
+      </div>
+      <a class="proc__more" href="/how-we-work/" data-in style="--d:2">How a project runs <span aria-hidden="true">→</span></a>
+    </header>
+
+    <ol class="proc__line">
+      {
+        steps.map((s, i) => (
+          <li style={`--i:${i}`}>
+            <span class="proc__node" aria-hidden="true" />
+            <span class="label">0{i + 1}</span>
+            <h3>{s.name}</h3>
+            <p>{s.out}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .proc__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-8);
+  }
+  h2 {
+    max-width: 16em;
+    margin-top: var(--s-3);
+    font-weight: 800;
+    font-stretch: 70%;
+  }
+  .proc__more {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .proc__line {
+    position: relative;
+    display: grid;
+    gap: var(--s-6);
+    padding-left: var(--s-6);
+  }
+  /* the line: vertical on a phone, horizontal on a wide screen */
+  .proc__line::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0.4rem;
+    bottom: 0;
+    width: 1px;
+    background: var(--ink);
+    transform-origin: top left;
+  }
+  .proc__line li {
+    position: relative;
+  }
+  .proc__node {
+    position: absolute;
+    left: calc(var(--s-6) * -1);
+    top: 0.3rem;
+    width: 11px;
+    height: 11px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+  }
+  .proc__line li:last-child .proc__node {
+    background: var(--signal);
+    border-color: var(--signal);
+  }
+  h3 {
+    margin-block: var(--s-2);
+    font-size: var(--t-lg);
+    font-stretch: 74%;
+  }
+  .proc__line p {
+    max-width: 24em;
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+
+  @media (min-width: 60rem) {
+    .proc__line {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--s-5);
+      padding: var(--s-7) 0 0;
+    }
+    .proc__line::before {
+      left: 0;
+      right: 0;
+      top: 5px;
+      bottom: auto;
+      width: auto;
+      height: 1px;
+    }
+    .proc__node {
+      left: 0;
+      top: calc(var(--s-7) * -1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .proc__line::before {
+      transform: scale(0);
+      transition: transform 1800ms var(--ease) 200ms;
+    }
+    :global(.js) .proc.is-in .proc__line::before {
+      transform: none;
+    }
+    :global(.js) .proc__node {
+      transform: scale(0) rotate(45deg);
+      transition: transform 500ms var(--ease);
+      transition-delay: calc(var(--i) * 260ms + 300ms);
+    }
+    :global(.js) .proc.is-in .proc__node {
+      transform: none;
+    }
+    :global(.js) .proc__line li > :not(.proc__node) {
+      opacity: 0;
+      transform: translateY(1rem);
+      transition:
+        opacity 600ms var(--ease),
+        transform 600ms var(--ease);
+      transition-delay: calc(var(--i) * 260ms + 380ms);
+    }
+    :global(.js) .proc.is-in .proc__line li > * {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

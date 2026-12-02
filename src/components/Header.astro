@@ -1,0 +1,214 @@
+---
+import { nav, site } from '../config/site';
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path.startsWith(href);
+---
+
+<div class="strip">
+  <div class="wrap strip__in">
+    <span class="label">{site.legalName}</span>
+    <span class="label strip__geo">{site.address.city}, IN · {site.geo}</span>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="/" aria-label={`${site.name}, home`}>
+      <span class="logo__mark" aria-hidden="true"></span>
+      <span class="logo__word">Ramora</span>
+    </a>
+
+    <nav class="hdr__nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="btn hdr__cta" href="/contact/">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+
+    <button class="hdr__menu" type="button" data-menu-open aria-haspopup="dialog">
+      <span class="label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="menu__top">
+    <span class="logo__word">Ramora</span>
+    <button type="button" class="hdr__menu" data-menu-close><span class="label">Close</span></button>
+  </div>
+  <nav aria-label="Mobile">
+    <ul>
+      {
+        nav.map((item, i) => (
+          <li>
+            <a href={item.href}>
+              <span class="label">{String(i + 1).padStart(2, '0')}</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="btn" href="/contact/">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+  <p class="label">{site.email}</p>
+</dialog>
+
+<script>
+  // The native <dialog> gives focus trapping and Escape-to-close for free.
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu?.close());
+</script>
+
+<style>
+  .strip {
+    border-bottom: 1px solid var(--rule);
+  }
+  .strip__in {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: 0.45rem;
+  }
+  .strip .label {
+    font-size: 0.6875rem;
+  }
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+  }
+  .hdr__in {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    min-height: 4rem;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* Placeholder mark until the real logo is supplied as an SVG. */
+  .logo__mark {
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--signal);
+    border-radius: 50%;
+  }
+  .logo__word {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-stretch: 70%;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  .hdr__nav {
+    margin-left: auto;
+  }
+  .hdr__nav ul {
+    display: flex;
+    gap: var(--s-5);
+  }
+  .hdr__nav a {
+    display: block;
+    padding: 0.5rem 0;
+    color: var(--ink);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: border-color 180ms var(--ease);
+  }
+  .hdr__nav a:hover,
+  .hdr__nav a[aria-current='page'] {
+    border-bottom-color: var(--ink);
+  }
+  .hdr__cta {
+    min-height: 2.6rem;
+    padding-block: 0.5rem;
+  }
+  .hdr__menu {
+    display: none;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border);
+    background: none;
+    cursor: pointer;
+  }
+  .hdr__menu .label {
+    color: var(--ink);
+  }
+
+  @media (max-width: 62rem) {
+    .hdr__nav,
+    .hdr__cta,
+    .strip__geo {
+      display: none;
+    }
+    .hdr__menu {
+      display: inline-flex;
+      align-items: center;
+      margin-left: auto;
+    }
+  }
+
+  .menu {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--gutter) var(--s-6);
+    border: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+  }
+  .menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4rem;
+    border-bottom: 1px solid var(--ink);
+  }
+  .menu__top .hdr__menu {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+  }
+  .menu nav a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    font-size: 2rem;
+    font-weight: 700;
+    font-stretch: 76%;
+    text-decoration: none;
+  }
+  .menu .btn {
+    align-self: flex-start;
+  }
+</style>

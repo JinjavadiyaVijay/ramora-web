@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+import { site } from '../config/site';
+
+const principles = [
+  { name: 'Measure it.', text: 'A battery life, a range, a response time: if we state a number, it was measured, and we say how.' },
+  { name: 'Say what we do not do.', text: 'Where a partner does part of the work, or a job is outside what we are good at, we tell you before you ask.' },
+  { name: 'Write it so someone else can take over.', text: 'Code, design files and documents are handed over in a state another engineer could pick up without us.' },
+];
+---
+
+<Base
+  title="About Ramora Technologies | Embedded Team in Rajkot, India"
+  description="Ramora Technologies is an engineering firm in Rajkot, India, building firmware, Bluetooth devices and apps for product companies overseas. Company details and how we think."
+>
+  <PageHead
+    label="About"
+    title="We work where hardware meets software."
+    lede="Ramora Technologies is an engineering company in Rajkot, India. Most companies build the device or the software. We build both, because the hard problems are in between."
+  />
+
+  <Section n="01" label="Company outline">
+    <table class="spec">
+      <tbody>
+        <tr><th scope="row">Legal name</th><td>{site.legalName}</td></tr>
+        <tr><th scope="row">Founded</th><td><span class="tbc">To confirm: year</span></td></tr>
+        <tr><th scope="row">Team</th><td><span class="tbc">To confirm: number of engineers, as of month and year</span></td></tr>
+        <tr><th scope="row">In-house</th><td>Firmware, Bluetooth LE, mobile apps, web and cloud software <span class="tbc">To confirm: hardware and PCB design</span></td></tr>
+        <tr>
+          <th scope="row">Office</th>
+          <td>{site.address.line1}, {site.address.city}, {site.address.region} {site.address.postcode}, {site.address.country}</td>
+        </tr>
+        <tr><th scope="row">Contact</th><td><a href={`mailto:${site.email}`}>{site.email}</a> · {site.phone}</td></tr>
+      </tbody>
+    </table>
+  </Section>
+
+  <Section n="02" label="Principles" title="Three rules we work by.">
+    <ol class="principles">
+      {
+        principles.map((p, i) => (
+          <li>
+            <span class="label">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.name}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section n="03" label="From the founder">
+    <div class="todo">
+      <p class="tbc">To write</p>
+      <p>
+        A short note from the founder, in the first person, 120 to 180 words: why the company was started, and one
+        concrete detail from its first project. Signed with a name.
+      </p>
+    </div>
+  </Section>
+
+  <Section n="04" label="The team">
+    <div class="todo">
+      <p class="tbc">To supply</p>
+      <p>
+        Names, roles and photos of the engineers a client will actually talk to, and a photo of the bench with the
+        equipment we test on.
+      </p>
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .principles {
+    display: grid;
+    border-top: 1px solid var(--ink);
+  }
+  .principles li {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .principles p {
+    color: var(--muted);
+    max-width: 36em;
+  }
+  .todo {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: start;
+    max-width: 40em;
+    padding: var(--s-5);
+    border: 1px dashed var(--border);
+    color: var(--muted);
+  }
+  @media (min-width: 60rem) {
+    .principles li {
+      grid-template-columns: 3rem 18rem minmax(0, 1fr);
+      gap: var(--s-6);
+      align-items: baseline;
+    }
+  }
+</style>

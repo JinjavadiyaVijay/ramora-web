@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../config/site';
+---
+
+<Base
+  title="Contact Ramora Technologies | Start a Project"
+  description="Tell us about your device or app. Email, phone and our Rajkot office address. NDA on request."
+>
+  <PageHead
+    label="Contact"
+    title="Tell us what you are building."
+    lede="A paragraph is enough. You do not need a finished specification: early conversations are welcome, and we will sign an NDA first if you want one."
+  />
+
+  <section class="contact">
+    <div class="wrap contact__grid">
+      <!-- shortcut: this opens the visitor's email app with the message filled in.
+           Replace with the server-side form handler before launch (see docs/plan/03-architecture.md). -->
+      <form class="form" data-contact>
+        <label>
+          <span class="label">Your name</span>
+          <input name="name" autocomplete="name" required />
+        </label>
+        <label>
+          <span class="label">Email</span>
+          <input name="email" type="email" autocomplete="email" required />
+        </label>
+        <label>
+          <span class="label">Company (optional)</span>
+          <input name="company" autocomplete="organization" />
+        </label>
+        <label>
+          <span class="label">What are you building?</span>
+          <textarea name="message" rows="6" required></textarea>
+        </label>
+        <button class="btn" type="submit">Write the email <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="form__note muted">This opens your email app with the message ready to send.</p>
+      </form>
+
+      <aside>
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Email</th><td><a href={`mailto:${site.email}`}>{site.email}</a></td></tr>
+            <tr><th scope="row">Phone</th><td><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></td></tr>
+            <tr>
+              <th scope="row">Office</th>
+              <td>
+                {site.address.line1}<br />
+                {site.address.city}, {site.address.region} {site.address.postcode}<br />
+                {site.address.country}
+              </td>
+            </tr>
+            <tr><th scope="row">Confidentiality</th><td>NDA on request, before any details are shared.</td></tr>
+          </tbody>
+        </table>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script define:vars={{ to: site.email }}>
+  const form = document.querySelector('[data-contact]');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const f = new FormData(form);
+    const body = `${f.get('message')}\n\n${f.get('name')}${f.get('company') ? `, ${f.get('company')}` : ''}\n${f.get('email')}`;
+    location.href = `mailto:${to}?subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .contact {
+    padding-block: var(--s-7) var(--s-9);
+    border-top: 1px solid var(--ink);
+  }
+  .contact__grid {
+    display: grid;
+    gap: var(--s-8);
+  }
+  .form {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+  }
+  .form label {
+    display: grid;
+    gap: var(--s-2);
+    width: 100%;
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .form__note {
+    font-size: var(--t-sm);
+  }
+  @media (min-width: 60rem) {
+    .contact__grid {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--s-9);
+      align-items: start;
+    }
+  }
+</style>

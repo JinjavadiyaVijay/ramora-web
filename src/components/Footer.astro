@@ -1,0 +1,118 @@
+---
+import { nav, site } from '../config/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr on-deep">
+  <div class="wrap">
+    <div class="ftr__top">
+      <p class="ftr__line">Talk to us before the specification is fixed.</p>
+      <a class="btn" href="/contact/">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="ftr__grid">
+      <div>
+        <p class="label">Company</p>
+        <p>{site.legalName}</p>
+        <p class="ftr__muted">
+          {site.address.line1}<br />
+          {site.address.city}, {site.address.region} {site.address.postcode}<br />
+          {site.address.country}
+        </p>
+      </div>
+      <div>
+        <p class="label">Contact</p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
+      </div>
+      <div>
+        <p class="label">Site</p>
+        <ul>
+          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Services</p>
+        <ul>
+          <li><a href="/services/firmware/">Firmware</a></li>
+          <li><a href="/services/bluetooth-le/">Bluetooth LE</a></li>
+          <li><a href="/services/iot-systems/">IoT systems</a></li>
+          <li><a href="/services/hardware-design/">Hardware design</a></li>
+          <li><a href="/services/mobile-apps/">Mobile apps</a></li>
+          <li><a href="/services/web-dashboards/">Web dashboards</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ftr__base">
+      <span class="label">© {year} {site.legalName}</span>
+      <span class="label">{site.geo}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    background: var(--deep);
+    color: var(--on-deep);
+    padding-block: var(--s-9) var(--s-5);
+  }
+  .ftr__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-6);
+    padding-bottom: var(--s-8);
+    border-bottom: 1px solid var(--deep-rule);
+  }
+  .ftr__line {
+    max-width: 12em;
+    font-size: var(--t-2xl);
+    font-weight: 750;
+    font-stretch: 76%;
+    line-height: 0.96;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .ftr__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1.2fr 1fr 1fr;
+    gap: var(--s-6);
+    padding-block: var(--s-7);
+    font-size: var(--t-sm);
+  }
+  .ftr__grid .label {
+    margin-bottom: var(--s-3);
+  }
+  .ftr__grid p + p {
+    margin-top: var(--s-2);
+  }
+  .ftr__grid li + li {
+    margin-top: 0.35rem;
+  }
+  .ftr__muted {
+    color: var(--on-deep-muted);
+  }
+  .ftr a {
+    color: var(--on-deep);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .ftr a:hover {
+    border-bottom-color: var(--signal-bright);
+  }
+  .ftr__base {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--deep-rule);
+  }
+  @media (max-width: 52rem) {
+    .ftr__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,244 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import SignalChain from '../components/SignalChain.astro';
+import WorkRow from '../components/WorkRow.astro';
+import CapList from '../components/CapList.astro';
+import { site } from '../config/site';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order).slice(0, 6);
+
+const steps = [
+  { name: 'Requirements', out: 'A written scope: what the device must do, where, and for how long on one battery.' },
+  { name: 'Plan', out: 'A milestone plan with scope, timeline and cost for each stage. You pay per milestone.' },
+  { name: 'Prototype', out: 'Working hardware and firmware on the bench, with the first app build talking to it.' },
+  { name: 'Build', out: 'Weekly update calls and a shared project board. You see commits and builds as they happen.' },
+  { name: 'Field test', out: 'The device used where it will live, and the fixes that follow.' },
+  { name: 'Handover', out: 'Everything transferred to you: source code, firmware, PCB design files and documentation.' },
+];
+---
+
+<Base title="Ramora Technologies | Firmware, BLE and IoT Engineering" description={site.description}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="label hero__kicker">Embedded · Bluetooth LE · IoT · Mobile · Web</p>
+      <h1 class="hero__title">The device and its app, built by one team.</h1>
+
+      <div class="hero__row">
+        <div>
+          <p class="lede">
+            Firmware, hardware, Bluetooth, and the mobile and web software that talks to it. One engineering team in
+            Rajkot, India, building connected products for companies overseas.
+          </p>
+          <div class="hero__cta">
+            <a class="btn" href="/contact/">Start a project <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href="/work/">See the work</a>
+          </div>
+        </div>
+        <dl class="hero__facts">
+          <div>
+            <dt class="label">We build</dt>
+            <dd>Sensors, boards, firmware, radio links, apps, dashboards</dd>
+          </div>
+          <div>
+            <dt class="label">Engage as</dt>
+            <dd>Full product build · Firmware or app only · Engineers by the month</dd>
+          </div>
+          <div>
+            <dt class="label">You keep</dt>
+            <dd>All source, design files and IP</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="fig on-deep">
+    <div class="wrap">
+      <SignalChain />
+    </div>
+  </section>
+
+  <Section n="01" label="What we build" title="Every layer of a connected product, by people who talk to each other.">
+    <CapList />
+  </Section>
+
+  <Section n="02" label="Selected work" title="Devices that work underwater, at sea and trackside." tone="deep">
+    <ul class="worklist">
+      {work.map((entry) => <WorkRow entry={entry} />)}
+    </ul>
+    <p class="worklist__more">
+      <a class="btn" href="/work/">All projects <span class="arrow" aria-hidden="true">→</span></a>
+    </p>
+  </Section>
+
+  <Section n="03" label="How we work" title="Six steps. Each one ends with something in your hands.">
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li class="step">
+            <span class="label step__n">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="step__name">{s.name}</h3>
+            <p class="step__out">{s.out}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="steps__more"><a href="/how-we-work/">How a project runs, in detail →</a></p>
+  </Section>
+
+  <Section n="04" label="Handover" title="What you own when we finish.">
+    <div class="own">
+      <table class="spec">
+        <tbody>
+          <tr><th scope="row">Source code</th><td>Firmware, mobile app, web and cloud code, in your repository.</td></tr>
+          <tr><th scope="row">Hardware</th><td>Schematics and PCB design files, ready for any manufacturer.</td></tr>
+          <tr><th scope="row">Documentation</th><td>How it works, how to build it, how to update it.</td></tr>
+          <tr><th scope="row">Intellectual property</th><td>100% yours. Transferred in full when the project completes.</td></tr>
+          <tr><th scope="row">Confidentiality</th><td>NDA signed before we start, on request.</td></tr>
+        </tbody>
+      </table>
+      <p class="own__note muted">
+        If you take the work to another team later, they should be able to pick it up from what we hand over. That is
+        the standard we write to.
+      </p>
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: var(--s-8) var(--s-8);
+    /* faint drafting columns */
+    background-image: linear-gradient(to right, color-mix(in srgb, var(--rule) 55%, transparent) 1px, transparent 1px);
+    background-size: calc(min(100vw, var(--w-page)) / 12) 100%;
+    background-position: max(0px, calc((100vw - var(--w-page)) / 2)) 0;
+  }
+  .hero__kicker {
+    margin-bottom: var(--s-5);
+  }
+  .hero__title {
+    max-width: 9.5em;
+    font-size: var(--t-3xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.88;
+    letter-spacing: -0.022em;
+  }
+  .hero__row {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: var(--s-8);
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .hero__facts {
+    margin: 0;
+    border-top: 1px solid var(--ink);
+    background: var(--paper);
+  }
+  .hero__facts div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .hero__facts dt {
+    padding-top: 0.25em;
+  }
+  .hero__facts dd {
+    margin: 0;
+    font-size: var(--t-sm);
+  }
+  @media (min-width: 60rem) {
+    .hero__row {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: end;
+      gap: var(--s-9);
+    }
+  }
+
+  .fig {
+    background: var(--deep);
+    padding-block: var(--s-7) var(--s-8);
+  }
+
+  /* 02 work */
+  .worklist {
+    border-top: 1px solid var(--on-deep);
+  }
+  .worklist__more {
+    margin-top: var(--s-7);
+  }
+
+  /* 03 steps */
+  .steps {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: var(--s-4);
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .step__n {
+    grid-row: span 2;
+    padding-top: 0.5em;
+    color: var(--ink);
+  }
+  .step__name {
+    font-size: var(--t-lg);
+  }
+  .step__out {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    max-width: 30em;
+  }
+  .steps__more {
+    margin-top: var(--s-5);
+    font-weight: 600;
+  }
+  @media (min-width: 60rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .step {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--s-5) var(--s-5) var(--s-6) 0;
+    }
+    .step:not(:nth-child(3n + 1)) {
+      padding-left: var(--s-5);
+      border-left: 1px solid var(--rule);
+    }
+    .step__n {
+      grid-row: auto;
+      padding: 0 0 var(--s-4);
+    }
+  }
+
+  /* 04 handover */
+  .own {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 60rem) {
+    .own {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: start;
+    }
+    .own__note {
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--ink);
+    }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+// The six services as a ruled list. Used on Home and on the Services page.
+import { services } from '../data/services';
+---
+
+<ul class="caps">
+  {
+    services.map((s) => (
+      <li>
+        <a class="cap" href={`/services/${s.slug}/`}>
+          <span class="cap__name">{s.name}</span>
+          <span class="cap__claim">{s.claim}</span>
+          <span class="tags">
+            {s.tags.slice(0, 4).map((t) => (
+              <span class="tag">{t}</span>
+            ))}
+          </span>
+          <span class="cap__go" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .caps {
+    border-top: 1px solid var(--ink);
+  }
+  .cap {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    transition: padding 240ms var(--ease);
+  }
+  .cap__name {
+    font-size: var(--t-lg);
+    font-weight: 700;
+    font-stretch: 76%;
+    line-height: 1;
+  }
+  .cap__claim {
+    color: var(--muted);
+  }
+  .cap__go {
+    display: none;
+  }
+  @media (min-width: 60rem) {
+    .cap {
+      grid-template-columns: 15rem minmax(0, 1.2fr) minmax(0, 1fr) 2rem;
+      align-items: center;
+      gap: var(--s-6);
+    }
+    .cap__go {
+      display: block;
+      justify-self: end;
+      font-size: 1.25rem;
+      transition: transform 240ms var(--ease);
+    }
+    .cap:hover {
+      padding-left: var(--s-4);
+    }
+    .cap:hover .cap__go {
+      transform: translateX(6px);
+      color: var(--signal-text);
+    }
+  }
+</style>

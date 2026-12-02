@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CapList from '../../components/CapList.astro';
+---
+
+<Base
+  title="Embedded, BLE, IoT and App Development Services | Ramora"
+  description="One team for the whole connected product: firmware, hardware design, Bluetooth LE, IoT systems, mobile apps and web dashboards. See what we take on and how."
+>
+  <PageHead
+    label="Services"
+    title="Six disciplines, one conversation."
+    lede="A connected product fails where its layers meet: board and firmware, firmware and radio, radio and app, app and cloud. We work on every layer, so those meetings happen inside one team. Take all six, or only the one you are missing."
+  />
+
+  <section class="svc">
+    <div class="wrap">
+      <CapList />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .svc {
+    padding-bottom: var(--s-9);
+  }
+</style>

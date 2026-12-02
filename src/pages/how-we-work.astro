@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+
+const steps = [
+  {
+    name: 'Requirements',
+    text: 'We start by writing down what the device must do, where it will live, and how long it has to run. Early conversations are welcome: you do not need a finished specification to talk to us.',
+    out: 'A written scope you can check us against',
+  },
+  {
+    name: 'Plan',
+    text: 'Scope, timeline and cost, broken into milestones. You see the whole plan before anything is built.',
+    out: 'A milestone plan with a cost for each stage',
+  },
+  {
+    name: 'Prototype',
+    text: 'The riskiest questions are answered first, on real hardware: will the radio reach, will the battery last, will the sensor read true.',
+    out: 'A working prototype on the bench',
+  },
+  {
+    name: 'Build',
+    text: 'Hardware, firmware, app and cloud are developed side by side by people who talk to each other every day.',
+    out: 'Builds you can try, every milestone',
+  },
+  {
+    name: 'Field test',
+    text: 'The device is used where it will actually live. What the field teaches us goes back into the design.',
+    out: 'A product proven outside the lab',
+  },
+  {
+    name: 'Handover',
+    text: 'Everything is transferred to you, in a state another engineer could pick up.',
+    out: 'Source, design files, documentation and IP',
+  },
+];
+---
+
+<Base
+  title="How We Work: Process, Reporting and IP | Ramora"
+  description="How a project with Ramora runs: written scope, milestone plan, weekly update calls, shared project boards, NDA, and full transfer of source code, design files and IP."
+>
+  <PageHead
+    label="How we work"
+    title="No surprises, in either direction."
+    lede="Handing a hardware product to an outside team is a risk. This page is how we reduce it: what happens at each step, what you see while we work, and what you own at the end."
+  />
+
+  <Section n="01" label="The steps" title="Six steps. Each one ends with something in your hands.">
+    <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="label steps__n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{s.name}</h3>
+              <p>{s.text}</p>
+            </div>
+            <p class="steps__out"><span class="label">You receive</span>{s.out}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section n="02" label="While we work" title="What you see during the build.">
+    <table class="spec">
+      <tbody>
+        <tr><th scope="row">Every week</th><td>An update call: what was done, what is next, what is in the way.</td></tr>
+        <tr><th scope="row">Every milestone</th><td>A report against the plan, and a build you can try.</td></tr>
+        <tr><th scope="row">Any time</th><td>A shared project board (Jira, Notion or Trello), with real commits and builds visible as they happen.</td></tr>
+        <tr><th scope="row">Payment</th><td>Per milestone. You pay for a stage when that stage is delivered.</td></tr>
+      </tbody>
+    </table>
+  </Section>
+
+  <Section n="03" label="Handover" title="What you own when we finish.">
+    <table class="spec">
+      <tbody>
+        <tr><th scope="row">Source code</th><td>Firmware, mobile app, web and cloud code, in your repository.</td></tr>
+        <tr><th scope="row">Hardware</th><td>Schematics and PCB design files, ready for any manufacturer.</td></tr>
+        <tr><th scope="row">Documentation</th><td>How it works, how to build it, how to update it.</td></tr>
+        <tr><th scope="row">Intellectual property</th><td>100% yours. Transferred in full when the project completes.</td></tr>
+        <tr><th scope="row">Confidentiality</th><td>NDA signed before we start, on request.</td></tr>
+      </tbody>
+    </table>
+  </Section>
+
+  <Section n="04" label="Afterwards" title="After launch.">
+    <p class="lede">
+      Products keep changing after they ship. We stay available for support, firmware upgrades, performance work and
+      scaling the cloud side as your fleet grows, under a maintenance agreement or as needed.
+    </p>
+    <p class="after"><a class="btn" href="/contact/">Start a conversation <span class="arrow" aria-hidden="true">→</span></a></p>
+  </Section>
+</Base>
+
+<style>
+  .steps {
+    border-top: 1px solid var(--ink);
+  }
+  .steps li {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .steps__n {
+    color: var(--ink);
+  }
+  .steps h3 {
+    margin-bottom: var(--s-2);
+  }
+  .steps p {
+    color: var(--muted);
+    max-width: 34em;
+  }
+  .steps .steps__out {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--ink);
+    font-weight: 600;
+    align-content: start;
+  }
+  .after {
+    margin-top: var(--s-6);
+  }
+  @media (min-width: 60rem) {
+    .steps li {
+      grid-template-columns: 3rem minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+    .steps__n {
+      padding-top: 0.5em;
+    }
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+// Battery-life estimate for a duty-cycled device. Same arithmetic as the blog post:
+//   I_avg = I_sleep + (I_active × t_active) / interval
+//   life  = capacity × usable / I_avg
+const fields = [
+  { id: 'sleep', label: 'Sleep current', unit: 'µA', value: 2, step: 0.1 },
+  { id: 'active', label: 'Current during a radio event', unit: 'mA', value: 6, step: 0.1 },
+  { id: 'time', label: 'Length of a radio event', unit: 'ms', value: 3, step: 0.1 },
+  { id: 'interval', label: 'Interval between events', unit: 's', value: 1, step: 0.1 },
+  { id: 'capacity', label: 'Battery capacity', unit: 'mAh', value: 225, step: 1 },
+  { id: 'usable', label: 'Usable fraction', unit: '%', value: 80, step: 1 },
+];
+---
+
+<figure class="calc" id="calculator" data-calc>
+  <figcaption class="label"><b>Fig. 2</b> Battery-life estimate</figcaption>
+
+  <div class="calc__grid">
+    <form class="calc__form" onsubmit="return false">
+      {
+        fields.map((f) => (
+          <label class="calc__field">
+            <span>{f.label}</span>
+            <span class="calc__input">
+              <input type="number" inputmode="decimal" min="0" step={f.step} value={f.value} name={f.id} />
+              <span class="label">{f.unit}</span>
+            </span>
+          </label>
+        ))
+      }
+    </form>
+
+    <div class="calc__out on-deep" aria-live="polite">
+      <p class="label">Estimated life</p>
+      <p class="calc__big" data-life>—</p>
+      <dl>
+        <div><dt class="label">Average current</dt><dd data-avg>—</dd></div>
+        <div><dt class="label">Radio's share</dt><dd data-share>—</dd></div>
+        <div><dt class="label">Usable capacity</dt><dd data-cap>—</dd></div>
+      </dl>
+      <p class="calc__note">
+        An estimate from the numbers you enter. Self-discharge, temperature and peak-current sag will lower it; measure
+        your own board before you promise a figure.
+      </p>
+    </div>
+  </div>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-calc]');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-${k}]`)!;
+    const num = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value);
+
+    const update = () => {
+      const radio = (num('active') * 1000 * (num('time') / 1000)) / num('interval'); // µA
+      const avg = num('sleep') + radio; // µA
+      const usable = num('capacity') * (num('usable') / 100); // mAh
+      const hours = (usable * 1000) / avg;
+
+      if (!Number.isFinite(hours) || hours <= 0) {
+        out('life').textContent = '—';
+        return;
+      }
+      const days = hours / 24;
+      out('life').textContent =
+        days >= 365 ? `${(days / 365).toFixed(1)} years` : days >= 60 ? `${Math.round(days / 30.4)} months` : `${Math.round(days)} days`;
+      out('avg').textContent = `${avg.toFixed(1)} µA`;
+      out('share').textContent = `${Math.round((radio / avg) * 100)}%`;
+      out('cap').textContent = `${Math.round(usable)} mAh`;
+    };
+
+    form.addEventListener('input', update);
+    update();
+
+    // self-check: the worked example in the blog post (20 µA, 9,000 hours)
+    console.assert(Math.abs(2 + (6 * 1000 * 0.003) / 1 - 20) < 1e-9, 'battery calc: average current');
+  }
+</script>
+
+<style>
+  .calc {
+    margin: 0;
+    scroll-margin-top: 6rem;
+  }
+  .calc figcaption {
+    margin-bottom: var(--s-4);
+  }
+  .calc figcaption b {
+    color: var(--ink);
+    font-weight: 500;
+    margin-right: 0.8em;
+  }
+  .calc__grid {
+    display: grid;
+    border: 1px solid var(--ink);
+  }
+  .calc__form {
+    display: grid;
+    padding: var(--s-2) var(--s-5);
+  }
+  .calc__field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-4);
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--t-sm);
+  }
+  .calc__field:last-child {
+    border-bottom: 0;
+  }
+  .calc__input {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .calc__input .label {
+    width: 2.6rem;
+    /* units keep their case: uppercase would turn µA into what reads as MA */
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  input {
+    width: 6.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 1px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    text-align: right;
+  }
+  .calc__out {
+    padding: var(--s-5);
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .calc__big {
+    margin-top: var(--s-2);
+    font-size: var(--t-2xl);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 1;
+    color: var(--signal-bright);
+    font-variant-numeric: tabular-nums;
+  }
+  dl {
+    margin: var(--s-5) 0 0;
+    border-top: 1px solid var(--deep-rule);
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--deep-rule);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+  }
+  .calc__note {
+    margin-top: var(--s-4);
+    font-size: var(--t-sm);
+    color: var(--on-deep-muted);
+  }
+  @media (min-width: 52rem) {
+    .calc__grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+</style>

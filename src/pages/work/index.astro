@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import WorkRow from '../../components/WorkRow.astro';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="Case Studies: Marine, Tracking and Safety Devices | Ramora"
+  description="Projects by Ramora Technologies: underwater loggers and diver safety systems, asset trackers, rail-worker positioning and sports timing. What each one is and how it is built."
+>
+  <PageHead
+    label="Work"
+    title="Devices for places that are hard on electronics."
+    lede="Underwater, on fishing vessels, in rail yards, on a tool that gets dropped. Each project below lists what it is, the parts inside, and the software around it."
+  />
+
+  <section class="list">
+    <div class="wrap">
+      <ul>
+        {work.map((entry) => <WorkRow entry={entry} />)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .list {
+    padding-bottom: var(--s-9);
+  }
+  .list ul {
+    border-top: 1px solid var(--ink);
+  }
+</style>

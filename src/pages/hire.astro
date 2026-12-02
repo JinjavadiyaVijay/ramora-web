@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Section from '../components/Section.astro';
+
+const roles = [
+  { group: 'Embedded', items: ['Firmware engineer', 'Bluetooth LE engineer', 'IoT engineer'] },
+  { group: 'Mobile', items: ['Android (Kotlin, Java)', 'iOS', 'Flutter'] },
+  { group: 'Web', items: ['React', 'Angular', 'Vue', 'Node.js', 'Python', 'Laravel'] },
+];
+
+const models = [
+  {
+    name: 'Full product build',
+    who: 'You have a product to build and no team for it.',
+    we: 'We plan, build and hand over the whole thing.',
+    you: 'You set the goal and review each milestone.',
+    bill: 'Per milestone, against an agreed plan',
+  },
+  {
+    name: 'One layer only',
+    who: 'You have most of a team and are missing a discipline.',
+    we: 'We take the firmware, the app or the dashboard and deliver it to your interfaces.',
+    you: 'You own the rest and the integration.',
+    bill: 'Per milestone',
+  },
+  {
+    name: 'Engineers by the month',
+    who: 'You have a team and a plan and need more hands.',
+    we: 'Named engineers join your tools, your stand-ups and your process.',
+    you: 'You direct the work day to day.',
+    bill: 'Monthly, per engineer',
+  },
+];
+---
+
+<Base
+  title="Hire Dedicated Firmware, BLE and Mobile Developers | Ramora"
+  description="Add firmware, Bluetooth LE, mobile or web engineers to your team by the month. Named engineers who join your tools and stand-ups."
+>
+  <PageHead
+    label="Hire"
+    title="Engineers who join your team, not a queue of tickets."
+    lede="When you already have a plan and need more people to carry it out, our engineers work inside your team: your repository, your board, your stand-up."
+  />
+
+  <Section n="01" label="Three ways to work" title="Pick the amount of us you need.">
+    <div class="models">
+      {
+        models.map((m) => (
+          <article class="model">
+            <h3>{m.name}</h3>
+            <dl>
+              <div><dt class="label">For when</dt><dd>{m.who}</dd></div>
+              <div><dt class="label">We do</dt><dd>{m.we}</dd></div>
+              <div><dt class="label">You do</dt><dd>{m.you}</dd></div>
+              <div><dt class="label">Billed</dt><dd>{m.bill}</dd></div>
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section n="02" label="Roles" title="Who you can hire.">
+    <div class="roles">
+      {
+        roles.map((r) => (
+          <div>
+            <p class="label">{r.group}</p>
+            <ul>
+              {r.items.map((i) => <li>{i}</li>)}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <p class="roles__cta"><a class="btn" href="/contact/">Tell us who you need <span class="arrow" aria-hidden="true">→</span></a></p>
+  </Section>
+</Base>
+
+<style>
+  .models {
+    display: grid;
+    border-top: 1px solid var(--ink);
+  }
+  .model {
+    padding: var(--s-5) 0 var(--s-6);
+    border-bottom: 1px solid var(--rule);
+  }
+  .model h3 {
+    margin-bottom: var(--s-4);
+  }
+  .model dl {
+    margin: 0;
+  }
+  .model dl div {
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .model dd {
+    margin: 0.2rem 0 0;
+    font-size: var(--t-sm);
+  }
+  .roles {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .roles ul {
+    margin-top: var(--s-3);
+    border-top: 1px solid var(--ink);
+  }
+  .roles li {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 500;
+  }
+  .roles__cta {
+    margin-top: var(--s-7);
+  }
+  @media (min-width: 60rem) {
+    .models {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .model {
+      padding-right: var(--s-5);
+    }
+    .model + .model {
+      padding-left: var(--s-5);
+      border-left: 1px solid var(--rule);
+    }
+    .roles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

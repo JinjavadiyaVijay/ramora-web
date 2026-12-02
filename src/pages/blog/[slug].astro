@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.date.toISOString(),
+    author: { '@type': 'Organization', name: post.data.author },
+    publisher: { '@type': 'Organization', name: site.name },
+  },
+];
+---
+
+<Base title={`${post.data.title} | Ramora`} description={post.data.description} schema={schema} ogType="article">
+  <article class="article">
+    <div class="wrap">
+      <header>
+        <p class="label"><a href="/blog/">Blog</a> · {post.data.kind}</p>
+        <h1>{post.data.title}</h1>
+        <p class="label">{date} · {post.data.author}</p>
+      </header>
+      <div class="prose"><Content /></div>
+      <footer>
+        <a class="btn btn--ghost" href="/blog/"><span aria-hidden="true">←</span> All notes</a>
+        <a class="btn" href="/contact/">Talk to us about your device <span class="arrow" aria-hidden="true">→</span></a>
+      </footer>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .article {
+    padding-block: var(--s-8) var(--s-9);
+  }
+  header {
+    display: grid;
+    gap: var(--s-4);
+    padding-bottom: var(--s-6);
+    margin-bottom: var(--s-7);
+    border-bottom: 1px solid var(--ink);
+  }
+  header a {
+    color: inherit;
+  }
+  h1 {
+    max-width: 14em;
+    font-weight: 800;
+    font-stretch: 72%;
+  }
+  .prose {
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--rule);
+  }
+</style>

@@ -1,0 +1,590 @@
+---
+// Fig. 1: one reading travels sensor -> firmware -> radio -> app -> cloud.
+// The dive profile is simulated; the frame encoding and CRC are computed for real.
+// Stages and panels are plain HTML (a disclosure per stage), so text wraps, zooms
+// and reads aloud, and the row becomes a column on a phone.
+const stages = [
+  {
+    id: 'sensor',
+    name: 'Sensor',
+    title: 'We start at the physical signal.',
+    body: 'Pressure, temperature, position, proximity. We choose the sensor, design the front end around it, and characterise what it actually reports before any software depends on it.',
+    tags: ['Pressure', 'Temperature', 'RTK GNSS', 'UHF RFID', 'Ultrasonic'],
+    href: '/services/hardware-design/',
+    link: 'Hardware design',
+  },
+  {
+    id: 'firmware',
+    name: 'Firmware',
+    title: 'Firmware that sleeps most of its life.',
+    body: 'Embedded C and C++ on Nordic and ST microcontrollers: drivers, sampling, packing, storage, and the power states between them. Updatable over the air, so a fix does not need a recall.',
+    tags: ['nRF52', 'nRF9160', 'STM32', 'Embedded C / C++', 'RTOS', 'OTA updates'],
+    href: '/services/firmware/',
+    link: 'Firmware',
+  },
+  {
+    id: 'radio',
+    name: 'Radio',
+    title: 'The right radio for the range and the battery.',
+    body: 'Bluetooth Low Energy to a phone, LTE-M to a tower, LoRaWAN across a site. We design the link itself (packet format, intervals, retries) around how the device is really used.',
+    tags: ['Bluetooth LE 5', 'LTE-M / NB-IoT', 'LoRaWAN', 'GSM'],
+    href: '/services/bluetooth-le/',
+    link: 'Bluetooth LE',
+  },
+  {
+    id: 'app',
+    name: 'App',
+    title: 'The app is half of the device.',
+    body: 'Pairing, reconnecting in the background, syncing stored readings, updating firmware. The phone side is written by the same team as the firmware, against the same packet definitions.',
+    tags: ['iOS', 'Android', 'Flutter'],
+    href: '/services/mobile-apps/',
+    link: 'Mobile apps',
+  },
+  {
+    id: 'cloud',
+    name: 'Cloud',
+    title: 'From one device to a fleet.',
+    body: 'Ingestion, storage, alerts, and a dashboard people can use: provisioning, live telemetry, history and export, running on your own cloud account.',
+    tags: ['AWS IoT Core', 'PostgreSQL', 'Python', 'React'],
+    href: '/services/web-dashboards/',
+    link: 'Web dashboards',
+  },
+];
+---
+
+<figure class="chain" data-chain>
+  <figcaption class="chain__cap">
+    <span class="label"><b>Fig. 1</b> One reading, from sensor to cloud</span>
+    <span class="label chain__live"><i aria-hidden="true"></i>Live · simulated dive, real encoding</span>
+  </figcaption>
+
+  <p class="sr-only">
+    Illustration: a depth and temperature reading is sampled by a sensor, packed into a seven-byte frame by firmware,
+    sent over Bluetooth, shown in a phone app, and stored as a row in the cloud. Select a stage to read what we do at
+    that layer.
+  </p>
+
+  <div class="chain__track" aria-hidden="true"><span class="chain__pulse" data-pulse></span></div>
+
+  <div class="chain__stages" data-stages>
+    {
+      stages.map((s, i) => (
+        <>
+          <button
+            class="stage"
+            type="button"
+            style={`--i:${i + 1}`}
+            data-stage={s.id}
+            aria-expanded={i === 0 ? 'true' : 'false'}
+            aria-controls={`chain-${s.id}`}
+          >
+            <span class="stage__head">
+              <span class="label stage__n">0{i + 1}</span>
+              <span class="stage__name">{s.name}</span>
+            </span>
+
+            <span class="stage__viz" aria-hidden="true">
+              {s.id === 'sensor' && (
+                <svg class="viz-wave" viewBox="0 0 120 44" preserveAspectRatio="none">
+                  <polyline data-wave fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke" points="0,22 120,22" />
+                </svg>
+              )}
+              {s.id === 'firmware' && (
+                <span class="viz-hex" data-hex>
+                  <b>A7</b><b>00</b><b class="d">00</b><b class="d">00</b><b class="d">00</b><b class="d">00</b><b>00</b>
+                </span>
+              )}
+              {s.id === 'radio' && (
+                <svg class="viz-radio" viewBox="0 0 60 44">
+                  <circle cx="12" cy="22" r="3" />
+                  <path d="M20 12a14 14 0 0 1 0 20" />
+                  <path d="M28 6a22 22 0 0 1 0 32" />
+                  <path d="M36 1a30 30 0 0 1 0 42" />
+                </svg>
+              )}
+              {s.id === 'app' && (
+                <span class="viz-phone">
+                  <span class="label">Depth</span>
+                  <span class="viz-phone__n" data-app>0.0</span>
+                  <span class="label">metres</span>
+                </span>
+              )}
+              {s.id === 'cloud' && <span class="viz-rows" data-rows />}
+            </span>
+
+            <span class="stage__val" aria-hidden="true" data-val={s.id}>&nbsp;</span>
+          </button>
+
+          <div class="panel" id={`chain-${s.id}`} role="region" aria-label={s.name} data-panel={s.id}>
+            <div class="panel__text">
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+            <div class="panel__side">
+              <p class="label">Shipped with</p>
+              <ul class="tags">
+                {s.tags.map((t) => <li class="tag">{t}</li>)}
+              </ul>
+              <a class="panel__link" href={s.href}>
+                {s.link} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </>
+      ))
+    }
+  </div>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-chain]');
+  if (root) {
+    const order = ['sensor', 'firmware', 'radio', 'app', 'cloud'] as const;
+    const stageEls = [...root.querySelectorAll<HTMLButtonElement>('[data-stage]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const stagesBox = root.querySelector<HTMLElement>('[data-stages]')!;
+    const val = (id: string) => root.querySelector<HTMLElement>(`[data-val="${id}"]`)!;
+    const wave = root.querySelector<SVGPolylineElement>('[data-wave]')!;
+    const hex = [...root.querySelectorAll<HTMLElement>('[data-hex] b')];
+    const app = root.querySelector<HTMLElement>('[data-app]')!;
+    const rows = root.querySelector<HTMLElement>('[data-rows]')!;
+    const pulse = root.querySelector<HTMLElement>('[data-pulse]')!;
+
+    // ---- disclosure: one stage open at a time ----
+    const open = (id: string) => {
+      for (const b of stageEls) b.setAttribute('aria-expanded', String(b.dataset.stage === id));
+      for (const p of panels) p.hidden = p.dataset.panel !== id;
+    };
+    for (const b of stageEls) b.addEventListener('click', () => open(b.dataset.stage!));
+    stagesBox.dataset.ready = ''; // switches on the side-by-side layout; without JS every panel shows
+    open('sensor');
+
+    // ---- the reading ----
+    const STEP = 600; // ms between stages
+    const CYCLE = STEP * order.length;
+    let k = 0;
+    let seq = 0;
+    const history: number[] = [];
+
+    const sample = () => {
+      k += 1;
+      const depth = Math.max(0.4, 14 + 7 * Math.sin(k / 9) + 1.1 * Math.sin(k / 2.3));
+      return { depth, temp: 19.5 - 0.22 * depth };
+    };
+
+    const crc8 = (bytes: number[]) => {
+      let crc = 0;
+      for (const byte of bytes) {
+        crc ^= byte;
+        for (let i = 0; i < 8; i++) crc = crc & 0x80 ? ((crc << 1) ^ 0x07) & 0xff : (crc << 1) & 0xff;
+      }
+      return crc;
+    };
+
+    const h = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
+
+    const drawWave = () => {
+      const pts = history.map((d, i) => `${(i / 47) * 120},${(4 + (d / 24) * 36).toFixed(1)}`);
+      wave.setAttribute('points', pts.join(' '));
+    };
+
+    const pushSample = () => {
+      const s = sample();
+      history.push(s.depth);
+      if (history.length > 48) history.shift();
+      drawWave();
+      val('sensor').textContent = `${s.depth.toFixed(2)} m · ${s.temp.toFixed(1)} °C`;
+      return s;
+    };
+
+    const hot = (id: string) => {
+      for (const b of stageEls) b.toggleAttribute('data-hot', b.dataset.stage === id);
+    };
+
+    const transmit = (s: { depth: number; temp: number }, animate: boolean) => {
+      const depthCm = Math.round(s.depth * 100);
+      const tempC = Math.round(s.temp * 100);
+      seq = (seq + 1) & 0xff;
+      const body = [0xa7, seq, depthCm & 0xff, depthCm >> 8, tempC & 0xff, tempC >> 8];
+      const frame = [...body, crc8(body)];
+      const rssi = -62 - Math.round(Math.random() * 9);
+      const now = new Date().toLocaleTimeString('en-GB');
+
+      const steps: [string, () => void][] = [
+        ['sensor', () => {}],
+        [
+          'firmware',
+          () => {
+            frame.forEach((byte, i) => (hex[i].textContent = h(byte)));
+            val('firmware').textContent = `7 bytes · depth ${depthCm} cm`;
+          },
+        ],
+        ['radio', () => (val('radio').textContent = `BLE notify · ${rssi} dBm`)],
+        [
+          'app',
+          () => {
+            app.textContent = s.depth.toFixed(1);
+            val('app').textContent = `${s.temp.toFixed(1)} °C · synced`;
+          },
+        ],
+        [
+          'cloud',
+          () => {
+            const row = document.createElement('span');
+            row.textContent = `${now}  ${s.depth.toFixed(2)}  ${s.temp.toFixed(1)}`;
+            rows.prepend(row);
+            while (rows.children.length > 3) rows.lastElementChild!.remove();
+            val('cloud').textContent = `row ${seq} stored`;
+          },
+        ],
+      ];
+
+      steps.forEach(([id, fn], i) => {
+        const run = () => {
+          if (animate) hot(id);
+          fn();
+        };
+        if (animate) window.setTimeout(run, i * STEP);
+        else run();
+      });
+
+      if (animate) {
+        // The dot crosses the track in step with the stage highlights.
+        pulse.animate([{ transform: 'translateX(10cqw)' }, { transform: 'translateX(90cqw)' }], {
+          duration: STEP * (order.length - 1),
+          easing: 'linear',
+          fill: 'forwards',
+        });
+      }
+    };
+
+    // Seed the trace so the figure is never empty.
+    for (let i = 0; i < 47; i++) pushSample();
+    let latest = pushSample();
+    transmit(latest, false);
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) {
+      let sampleTimer = 0;
+      let txTimer = 0;
+      const start = () => {
+        if (sampleTimer) return;
+        sampleTimer = window.setInterval(() => (latest = pushSample()), 250);
+        transmit(latest, true);
+        txTimer = window.setInterval(() => transmit(latest, true), CYCLE + 400);
+      };
+      const stop = () => {
+        window.clearInterval(sampleTimer);
+        window.clearInterval(txTimer);
+        sampleTimer = txTimer = 0;
+      };
+      // Run only while the figure is on screen and the tab is visible.
+      let onScreen = false;
+      new IntersectionObserver(([e]) => {
+        onScreen = e.isIntersecting;
+        onScreen && !document.hidden ? start() : stop();
+      }).observe(root);
+      document.addEventListener('visibilitychange', () => (onScreen && !document.hidden ? start() : stop()));
+    }
+  }
+</script>
+
+<style>
+  .chain {
+    margin: 0;
+    color: var(--on-deep);
+  }
+  .chain__cap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-bottom: var(--s-4);
+  }
+  .chain__cap b {
+    color: var(--on-deep);
+    font-weight: 500;
+    margin-right: 0.8em;
+  }
+  .chain__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+  .chain__live i {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--signal-bright);
+    animation: blink 1.6s steps(2, jump-none) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* the track the pulse runs along (wide screens only) */
+  .chain__track {
+    display: none;
+    position: relative;
+    height: 1px;
+    background: var(--deep-rule);
+    container-type: inline-size;
+  }
+  .chain__pulse {
+    position: absolute;
+    top: -4px;
+    left: -4.5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--signal-bright);
+    transform: translateX(10cqw);
+  }
+
+  .chain__stages {
+    border-top: 1px solid var(--deep-rule);
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-areas: 'head viz' 'head val';
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    width: 100%;
+    padding: var(--s-4) 0;
+    border: 0;
+    border-bottom: 1px solid var(--deep-rule);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: -1px auto -1px calc(var(--gutter) * -0.5);
+    width: 2px;
+    background: transparent;
+    transition: background-color 200ms var(--ease);
+  }
+  .stage[data-hot]::before {
+    background: var(--signal-bright);
+  }
+  .stage__head {
+    grid-area: head;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .stage__n {
+    transition: color 200ms var(--ease);
+  }
+  .stage[data-hot] .stage__n {
+    color: var(--signal-bright);
+  }
+  .stage__name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-stretch: 76%;
+    line-height: 1;
+  }
+  .stage[aria-expanded='true'] .stage__name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--signal-bright);
+  }
+  .stage__viz {
+    grid-area: viz;
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+    color: var(--signal-bright);
+  }
+  .stage__val {
+    grid-area: val;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.03em;
+    color: var(--on-deep-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* --- the five little instruments --- */
+  .viz-wave {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+  }
+  .viz-hex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .viz-hex b {
+    font-weight: 400;
+    padding: 0.3em 0.34em;
+    border: 1px solid var(--deep-rule);
+    color: var(--on-deep-muted);
+  }
+  .viz-hex b.d {
+    color: var(--signal-bright);
+    border-color: color-mix(in srgb, var(--signal-bright) 45%, var(--deep));
+  }
+  .viz-radio {
+    height: 100%;
+    width: auto;
+    fill: none;
+    stroke: var(--on-deep-muted);
+    stroke-width: 1.5;
+  }
+  .viz-radio circle {
+    fill: var(--on-deep-muted);
+    stroke: none;
+  }
+  .stage[data-hot] .viz-radio path {
+    stroke: var(--signal-bright);
+  }
+  .stage[data-hot] .viz-radio circle {
+    fill: var(--signal-bright);
+  }
+  .viz-radio path {
+    transition: stroke 160ms var(--ease);
+  }
+  .stage[data-hot] .viz-radio path:nth-of-type(2) {
+    transition-delay: 110ms;
+  }
+  .stage[data-hot] .viz-radio path:nth-of-type(3) {
+    transition-delay: 220ms;
+  }
+  .viz-phone {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    width: 3.4rem;
+    height: 100%;
+    border: 1px solid var(--on-deep-muted);
+    border-radius: 5px;
+    line-height: 1;
+  }
+  .viz-phone .label {
+    font-size: 0.4375rem;
+    letter-spacing: 0.06em;
+  }
+  .viz-phone__n {
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-stretch: 76%;
+    color: var(--signal-bright);
+    margin-block: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .viz-rows {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    white-space: pre;
+    overflow: hidden;
+    color: var(--on-deep-muted);
+  }
+  .viz-rows :global(span:first-child) {
+    color: var(--signal-bright);
+  }
+
+  /* --- panel --- */
+  .panel {
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-5) 0 var(--s-6);
+    border-bottom: 1px solid var(--deep-rule);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel h3 {
+    margin-bottom: var(--s-3);
+  }
+  .panel__text p {
+    color: var(--on-deep-muted);
+    max-width: 36em;
+  }
+  .panel__side {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+  }
+  .panel__link {
+    justify-self: start;
+    margin-top: var(--s-2);
+    color: var(--on-deep);
+    font-weight: 600;
+    font-size: var(--t-sm);
+    text-decoration: none;
+    border-bottom: 1px solid var(--signal-bright);
+    padding-bottom: 2px;
+  }
+  .panel__link:hover {
+    color: var(--signal-bright);
+  }
+
+  /* --- wide screens: five columns, one shared panel underneath --- */
+  @media (min-width: 60rem) {
+    .chain__track {
+      display: block;
+    }
+    .chain__stages[data-ready] {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: 0;
+    }
+    .chain__stages[data-ready] .stage {
+      grid-row: 1;
+      grid-column: var(--i);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'head' 'viz' 'val';
+      align-content: start;
+      gap: var(--s-4);
+      padding: var(--s-5) var(--s-4) var(--s-5);
+      border-right: 1px solid var(--deep-rule);
+      transition: background-color 200ms var(--ease);
+    }
+    .chain__stages[data-ready] .stage:first-of-type {
+      border-left: 1px solid var(--deep-rule);
+    }
+    .chain__stages[data-ready] .stage:hover,
+    .chain__stages[data-ready] .stage[aria-expanded='true'] {
+      background: var(--deep-raised);
+    }
+    .chain__stages[data-ready] .stage::before {
+      inset: -1px 0 auto 0;
+      width: auto;
+      height: 2px;
+    }
+    .chain__stages[data-ready] .stage__viz {
+      height: 4.5rem;
+    }
+    .chain__stages[data-ready] .panel {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--s-8);
+      min-height: 13rem; /* reserved, so switching stages does not move the page */
+      padding: var(--s-6) var(--s-4);
+      border: 1px solid var(--deep-rule);
+      border-top: 0;
+      background: var(--deep-raised);
+    }
+  }
+</style>

@@ -1,0 +1,203 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { site } from '../../config/site';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return work.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: work[(i + 1) % work.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const statusLabel = { shipped: 'Shipped', trial: 'Field trial', prototype: 'Prototype' } as const;
+const chain = ['sensor', 'firmware', 'radio', 'app', 'cloud'] as const;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: d.title,
+    description: d.line,
+    author: { '@type': 'Organization', name: site.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Work', item: `${site.url}/work/` },
+      { '@type': 'ListItem', position: 2, name: d.title, item: `${site.url}/work/${entry.id}/` },
+    ],
+  },
+];
+---
+
+<Base title={`${d.title} | Ramora case study`} description={d.line} schema={schema} ogType="article">
+  <PageHead label={`Work · ${d.sector}`} title={d.title} lede={d.line} />
+
+  <section class="case">
+    <div class="wrap case__grid">
+      <aside class="case__info">
+        <p class="label">Project information</p>
+        <table class="spec">
+          <tbody>
+            <tr><th scope="row">Sector</th><td>{d.sector}</td></tr>
+            {d.environment && <tr><th scope="row">Environment</th><td>{d.environment}</td></tr>}
+            <tr>
+              <th scope="row">Status</th>
+              <td>{d.status ? statusLabel[d.status] : <span class="tbc">To confirm</span>}</td>
+            </tr>
+            <tr>
+              <th scope="row">Our scope</th>
+              <td>{d.scope ?? <span class="tbc">To confirm</span>}</td>
+            </tr>
+            {d.client && <tr><th scope="row">Client</th><td>{d.client}</td></tr>}
+            {d.year && <tr><th scope="row">Year</th><td>{d.year}</td></tr>}
+            {d.duration && <tr><th scope="row">Duration</th><td>{d.duration}</td></tr>}
+            {d.team && <tr><th scope="row">Team</th><td>{d.team}</td></tr>}
+            {
+              d.parts.length > 0 && (
+                <tr>
+                  <th scope="row">Parts</th>
+                  <td><span class="tags">{d.parts.map((p) => <span class="tag">{p}</span>)}</span></td>
+                </tr>
+              )
+            }
+            {
+              d.stack.length > 0 && (
+                <tr>
+                  <th scope="row">Software</th>
+                  <td><span class="tags">{d.stack.map((p) => <span class="tag">{p}</span>)}</span></td>
+                </tr>
+              )
+            }
+          </tbody>
+        </table>
+      </aside>
+
+      <div class="case__body">
+        <div class="prose"><Content /></div>
+
+        {
+          d.owned && (
+            <figure class="owned">
+              <figcaption class="label">What we built</figcaption>
+              <ol>
+                {chain.map((c) => (
+                  <li class:list={{ on: d.owned!.includes(c) }}>
+                    {c}
+                    <span class="sr-only">{d.owned!.includes(c) ? ' (built by Ramora)' : ' (not in our scope)'}</span>
+                  </li>
+                ))}
+              </ol>
+            </figure>
+          )
+        }
+
+        {
+          d.results.length > 0 && (
+            <ul class="results">
+              {d.results.map((r) => (
+                <li>
+                  <span class="results__v">{r.value}</span>
+                  <span>{r.what}</span>
+                  {r.how && <span class="label">{r.how}</span>}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+
+        <div class="case__cta">
+          <a class="btn" href="/contact/">Discuss a similar build <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href={`/work/${next.id}/`}>Next: {next.data.title}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .case {
+    padding-block: var(--s-7) var(--s-9);
+    border-top: 1px solid var(--ink);
+  }
+  .case__grid {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .case__info .label {
+    margin-bottom: var(--s-3);
+  }
+  .case__body .prose {
+    font-size: var(--t-md);
+    line-height: 1.5;
+  }
+  .owned {
+    margin: var(--s-7) 0 0;
+  }
+  .owned ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: var(--s-3);
+    border: 1px solid var(--ink);
+  }
+  .owned li {
+    padding: 0.8rem 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--muted);
+  }
+  .owned li + li {
+    border-left: 1px solid var(--ink);
+  }
+  .owned li.on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .results {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--ink);
+  }
+  .results li {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .results__v {
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 1;
+  }
+  .case__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-8);
+  }
+  @media (min-width: 60rem) {
+    .case__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+      gap: var(--s-9);
+      align-items: start;
+    }
+    .case__info {
+      position: sticky;
+      top: 6rem;
+    }
+    .results {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

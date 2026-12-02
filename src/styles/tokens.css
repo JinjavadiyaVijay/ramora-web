@@ -1,0 +1,50 @@
+/* The design system in one file. Components use these names, never raw values. */
+:root {
+  /* colour */
+  --paper: #eceFec;
+  --paper-sunk: #e2e6e2;
+  --ink: #101413;
+  --muted: #56605b;
+  --border: #76807b;
+  --rule: #c2c8c3;
+  --signal: #e8500a; /* live data and the pulse only; never small text on paper */
+  --signal-text: #a83800; /* links */
+  --deep: #0c1b1f;
+  --deep-raised: #11242a;
+  --deep-rule: #27393f;
+  --on-deep: #eceFec;
+  --on-deep-muted: #97a29d;
+  --signal-bright: #ff6a1f;
+
+  /* type */
+  --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-base: 1.0625rem;
+  --t-md: 1.3125rem;
+  --t-lg: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+  --t-xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  --t-2xl: clamp(2.6rem, 1.4rem + 5vw, 4.75rem);
+  --t-3xl: clamp(3.1rem, 0.9rem + 9.4vw, 8.25rem);
+
+  /* space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+
+  /* layout */
+  --w-page: 78rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --margin-col: 10rem;
+
+  /* motion: one curve site-wide */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

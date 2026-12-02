@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+---
+
+<Base title="Page not found | Ramora" description="This page does not exist.">
+  <PageHead label="Error 404" title="No signal on this address." lede="The page you asked for is not here. It may have moved when the site was rebuilt.">
+    <p class="go">
+      <a class="btn" href="/">Home <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="/work/">See the work</a>
+    </p>
+  </PageHead>
+</Base>
+
+<style>
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+// A numbered section. On wide screens the number and label sit in a margin
+// column, like a datasheet; on narrow screens they sit above the content.
+interface Props {
+  n?: string;
+  label: string;
+  title?: string;
+  tone?: 'paper' | 'deep';
+  id?: string;
+}
+const { n, label, title, tone = 'paper', id } = Astro.props;
+---
+
+<section class:list={['sec', { 'sec--deep on-deep': tone === 'deep' }]} id={id}>
+  <div class="wrap sec__grid">
+    <div class="sec__meta">
+      {n && <span class="label sec__n">{n}</span>}
+      <span class="label">{label}</span>
+    </div>
+    <div class="sec__body reveal">
+      {title && <h2 class="sec__title">{title}</h2>}
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .sec {
+    padding-block: var(--s-9);
+    border-top: 1px solid var(--rule);
+  }
+  .sec--deep {
+    background: var(--deep);
+    color: var(--on-deep);
+    border-top: 0;
+  }
+  .sec__meta {
+    display: flex;
+    gap: var(--s-3);
+    margin-bottom: var(--s-5);
+  }
+  .sec__n {
+    color: var(--ink);
+  }
+  .sec--deep .sec__n {
+    color: var(--signal-bright);
+  }
+  .sec__title {
+    max-width: 16em;
+    margin-bottom: var(--s-7);
+  }
+  @media (min-width: 68.75rem) {
+    .sec__grid {
+      display: grid;
+      grid-template-columns: var(--margin-col) minmax(0, 1fr);
+      column-gap: var(--s-6);
+    }
+    .sec__meta {
+      flex-direction: column;
+      gap: var(--s-1);
+      margin: 0;
+      padding-top: 0.5rem;
+    }
+  }
+</style>

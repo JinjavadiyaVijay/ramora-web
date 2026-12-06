@@ -386,3 +386,29 @@ ol {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Scene entrances (src/scripts/scenes.ts adds .is-in). Use --d for a stagger step. */
+@media (prefers-reduced-motion: no-preference) {
+  /* entrances: anything marked data-in rises into place when its scene arrives */
+  .js [data-in] {
+    opacity: 0;
+    transform: translateY(1.5rem);
+    transition:
+      opacity 800ms var(--ease),
+      transform 800ms var(--ease);
+    transition-delay: calc(var(--d, 0) * 90ms);
+  }
+  .js .is-in [data-in] {
+    opacity: 1;
+    transform: none;
+  }
+}
+.on-deep .btn--ghost {
+  background: transparent;
+  color: var(--on-deep);
+  border-color: var(--on-deep-muted);
+}
+.on-deep .btn--ghost:hover {
+  background: var(--on-deep);
+  color: var(--deep);
+}

@@ -1,0 +1,313 @@
+---
+// The opening screen of every inner page: logo navy, a slowly drifting grid, the page's
+// art in a framed viewport on the right, optional stats, and a ticker along the bottom.
+// Pass `image` for a picture, or fill the "art" slot with your own SVG/markup.
+interface Props {
+  label: string;
+  title: string;
+  lede?: string;
+  image?: { src: string; alt: string; caption?: string };
+  stats?: { value: string; what: string }[];
+  tags?: string[];
+}
+const { label, title, lede, image, stats = [], tags = [] } = Astro.props;
+const hasArt = Boolean(image) || Astro.slots.has('art');
+---
+
+<section class={`hero2 on-deep ${hasArt ? "has-art" : ""}`} data-scene>
+  <div class="hero2__grid" aria-hidden="true"></div>
+  <div class="hero2__glow" aria-hidden="true"></div>
+
+  <div class="wrap hero2__in">
+    <div class="hero2__txt">
+      <p class="label" data-in><span class="hero2__dot" aria-hidden="true"></span>{label}</p>
+      <h1 data-in style="--d:1">{title}</h1>
+      {lede && <p class="hero2__lede" data-in style="--d:2">{lede}</p>}
+      <div class="hero2__cta" data-in style="--d:3"><slot /></div>
+      {
+        stats.length > 0 && (
+          <dl class="hero2__stats" data-in style="--d:4">
+            {stats.map((s) => (
+              <div>
+                <dd>{s.value}</dd>
+                <dt>{s.what}</dt>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+    </div>
+
+    {
+      hasArt && (
+        <figure class="hero2__art" data-in style="--d:2">
+          <span class="c c1" aria-hidden="true" />
+          <span class="c c2" aria-hidden="true" />
+          <span class="c c3" aria-hidden="true" />
+          <span class="c c4" aria-hidden="true" />
+          <div class="hero2__view">
+            {image ? <img src={image.src} alt={image.alt} loading="eager" decoding="async" /> : <slot name="art" />}
+            <span class="hero2__scan" aria-hidden="true" />
+          </div>
+          {image?.caption && <figcaption class="label">{image.caption}</figcaption>}
+        </figure>
+      )
+    }
+  </div>
+
+  {
+    tags.length > 0 && (
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__run">
+          {[0, 1].map(() => (
+            <span>
+              {tags.map((t) => (
+                <>
+                  <b>{t}</b>
+                  <i>/</i>
+                </>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .hero2 {
+    position: relative;
+    overflow: hidden;
+    background: var(--deep);
+    color: var(--on-deep);
+    isolation: isolate;
+  }
+  .hero2__grid {
+    position: absolute;
+    inset: -64px 0 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 90% at 70% 40%, #000 30%, transparent 75%);
+  }
+  .hero2__glow {
+    position: absolute;
+    z-index: -1;
+    width: 46rem;
+    aspect-ratio: 1;
+    right: -12rem;
+    top: -16rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 106 31 / 0.22), rgb(60 80 255 / 0.12) 40%, transparent 70%);
+    filter: blur(10px);
+  }
+  .hero2__in {
+    display: grid;
+    gap: var(--s-8);
+    padding-block: var(--s-9) var(--s-9);
+  }
+  .hero2 .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--on-deep-muted);
+  }
+  .hero2__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--signal-bright);
+    box-shadow: 0 0 0 0 rgb(255 106 31 / 0.6);
+  }
+  h1 {
+    max-width: 12em;
+    margin-top: var(--s-4);
+    font-size: var(--t-2xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.92;
+  }
+  .hero2__lede {
+    max-width: 34em;
+    margin-top: var(--s-5);
+    font-size: var(--t-md);
+    color: var(--on-deep-muted);
+  }
+  .hero2__cta:not(:empty) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .hero2__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-6) var(--s-7);
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--deep-rule);
+  }
+  .hero2__stats div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .hero2__stats dd {
+    margin: 0;
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 1;
+  }
+  .hero2__stats dt {
+    margin-top: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
+  }
+
+  /* framed viewport with corner brackets and a scan line */
+  .hero2__art {
+    position: relative;
+    margin: 0;
+    padding: 0.9rem;
+    align-self: center;
+  }
+  .c {
+    position: absolute;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 0 solid var(--signal-bright);
+  }
+  .c1 { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+  .c2 { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+  .c3 { bottom: 1.6rem; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+  .c4 { bottom: 1.6rem; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+  .hero2__art:not(:has(figcaption)) .c3,
+  .hero2__art:not(:has(figcaption)) .c4 {
+    bottom: 0;
+  }
+  .hero2__view {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--deep-raised);
+    aspect-ratio: 4 / 3;
+  }
+  .hero2__view > :global(img),
+  .hero2__view > :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero2__scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 30%;
+    background: linear-gradient(to bottom, transparent, rgb(255 106 31 / 0.12), transparent);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .hero2__art figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.6875rem;
+  }
+
+  /* ticker */
+  .ticker {
+    overflow: hidden;
+    border-top: 1px solid var(--deep-rule);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .ticker__run {
+    display: flex;
+    width: max-content;
+  }
+  .ticker span {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1rem 0.625rem;
+  }
+  .ticker b {
+    font-weight: 500;
+  }
+  .ticker i {
+    font-style: normal;
+    color: var(--signal-bright);
+  }
+
+  @media (min-width: 60rem) {
+    .hero2.has-art .hero2__in {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      align-items: center;
+      min-height: min(44rem, calc(100svh - 8rem));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero2__grid {
+      animation: drift 18s linear infinite;
+    }
+    .hero2__glow {
+      animation: breathe 9s ease-in-out infinite alternate;
+    }
+    .hero2__dot {
+      animation: ping 2s ease-out infinite;
+    }
+    .hero2__scan {
+      animation: scan 4.5s ease-in-out infinite 1.2s;
+    }
+    .ticker__run {
+      animation: run 40s linear infinite;
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: translateY(64px);
+    }
+  }
+  @keyframes breathe {
+    to {
+      transform: translate(-4rem, 3rem) scale(1.1);
+    }
+  }
+  @keyframes ping {
+    70%,
+    100% {
+      box-shadow: 0 0 0 0.6rem rgb(255 106 31 / 0);
+    }
+  }
+  @keyframes scan {
+    0% {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+    20% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(340%);
+    }
+  }
+  @keyframes run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

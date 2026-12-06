@@ -38,6 +38,7 @@ const isCurrent = (href: string) => path.startsWith(href);
       <span class="label">Menu</span>
     </button>
   </div>
+  <div class="swim" aria-hidden="true"><i class="swim__wake"></i><i class="swim__fish"></i></div>
 </header>
 
 <dialog class="menu" data-menu aria-label="Menu">
@@ -71,6 +72,70 @@ const isCurrent = (href: string) => path.startsWith(href);
 </script>
 
 <style>
+  /* The remora from the logo swims along the header line as you read; its wake is your
+     progress. CSS scroll timeline only: where it is unsupported, or motion is reduced, it hides. */
+  .swim {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .swim {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 0;
+        pointer-events: none;
+      }
+      .swim__wake {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background: var(--signal);
+        transform-origin: left;
+        animation: wake linear both;
+        animation-timeline: scroll(root);
+      }
+      .swim__fish {
+        position: absolute;
+        bottom: 1px;
+        width: 104px;
+        height: 20px;
+        background: var(--deep);
+        mask: url('/fish.png') center / contain no-repeat;
+        animation:
+          swim linear both,
+          bob 1.8s ease-in-out infinite;
+        animation-timeline: scroll(root), auto;
+      }
+    }
+  }
+  @keyframes wake {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes swim {
+    from {
+      left: 0;
+    }
+    to {
+      left: calc(100% - 104px);
+    }
+  }
+  @keyframes bob {
+    50% {
+      translate: 0 -2px;
+      rotate: -2deg;
+    }
+  }
+
   .strip {
     border-bottom: 1px solid var(--rule);
   }

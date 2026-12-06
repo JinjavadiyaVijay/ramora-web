@@ -9,11 +9,11 @@
   --rule: #c2c8c3;
   --signal: #e8500a; /* live data and the pulse only; never small text on paper */
   --signal-text: #a83800; /* links */
-  --deep: #0c1b1f;
-  --deep-raised: #11242a;
-  --deep-rule: #27393f;
+  --deep: #00011f; /* logo navy */
+  --deep-raised: #0a0c33;
+  --deep-rule: #23274f;
   --on-deep: #eceFec;
-  --on-deep-muted: #97a29d;
+  --on-deep-muted: #9da1bd;
   --signal-bright: #ff6a1f;
 
   /* type */

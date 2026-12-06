@@ -1,48 +1,205 @@
 ---
-// Scene 5. The line draws itself, then each step lands on it in order.
+// Scene 5. On a wide screen the scene pins for six scrolls: the rail fills, and the
+// window on the right shows the thing you hold at the end of each step.
+// On a phone, or without JavaScript, it is a plain list with every window shown.
 const steps = [
-  { name: 'Requirements', out: 'A written scope you can check us against.' },
-  { name: 'Plan', out: 'Milestones, with a timeline and a cost for each.' },
-  { name: 'Prototype', out: 'Working hardware on the bench, talking to a first app build.' },
-  { name: 'Build', out: 'Weekly calls and a shared board. Builds you can try.' },
-  { name: 'Field test', out: 'The device used where it will live, and the fixes that follow.' },
-  { name: 'Handover', out: 'Source, design files, documentation and IP, transferred to you.' },
+  {
+    name: 'Requirements',
+    body: 'We turn the idea into a written scope: users, platforms, devices, data and AI. You check us against it.',
+    get: 'A signed scope document',
+    file: 'scope.md',
+  },
+  {
+    name: 'Plan',
+    body: 'Milestones with a timeline and a fixed cost for each, so you know what lands when.',
+    get: 'A milestone plan and price',
+    file: 'plan.timeline',
+  },
+  {
+    name: 'Prototype',
+    body: 'The riskiest part first: a clickable app, a working board, or a model running on your real data.',
+    get: 'A prototype you can try',
+    file: 'prototype',
+  },
+  {
+    name: 'Build',
+    body: 'Weekly demos and a shared board. Every build lands where you can test it: TestFlight, a preview link, a device on your desk.',
+    get: 'A new build every week',
+    file: 'build.log',
+  },
+  {
+    name: 'Field test',
+    body: 'Real users, real sites, real networks. We watch the data and fix what shows up.',
+    get: 'A field report and the fixes',
+    file: 'field/live',
+  },
+  {
+    name: 'Handover',
+    body: 'Source code, design files, models, documentation and IP, transferred to you. No lock-in.',
+    get: 'Everything, in your name',
+    file: 'handover/',
+  },
 ];
+const n = steps.length;
 ---
 
-<section class="scene proc" id="process" data-scene>
-  <div class="wrap scene__in">
-    <header class="proc__head">
-      <div>
+<section class="scene proc" id="process" data-scene data-pin={n} style={`--steps:${n}`}>
+  {steps.map((_, k) => <i class="snap" id={`process-${k + 1}`} style={`--k:${k}`} />)}
+
+  <div class="proc__pin">
+    <div class="wrap proc__in">
+      <header class="proc__head">
         <p class="label" data-in>How we work</p>
         <h2 data-in style="--d:1">Six steps. Each one ends with something in your hands.</h2>
-      </div>
-      <a class="proc__more" href="/how-we-work/" data-in style="--d:2">How a project runs <span aria-hidden="true">→</span></a>
-    </header>
+      </header>
 
-    <ol class="proc__line">
-      {
-        steps.map((s, i) => (
-          <li style={`--i:${i}`}>
-            <span class="proc__node" aria-hidden="true" />
-            <span class="label">0{i + 1}</span>
-            <h3>{s.name}</h3>
-            <p>{s.out}</p>
-          </li>
-        ))
-      }
-    </ol>
+      <nav class="proc__rail" aria-label="Steps" data-in style="--d:2">
+        {
+          steps.map((s, i) => (
+            <a href={`#process-${i + 1}`} data-at={i}>
+              0{i + 1}
+              <span class="sr-only">{s.name}</span>
+            </a>
+          ))
+        }
+      </nav>
+
+      <ol class="proc__steps">
+        {
+          steps.map((s, i) => (
+            <li data-at={i}>
+              <div class="proc__txt">
+                <span class="proc__num" aria-hidden="true">0{i + 1}</span>
+                <h3>{s.name}</h3>
+                <p>{s.body}</p>
+                <p class="proc__get">
+                  <span>You get</span> {s.get}
+                </p>
+              </div>
+
+              <div class="win" aria-hidden="true">
+                <div class="win__bar">
+                  <i />
+                  <i />
+                  <i />
+                  <span>example-project / {s.file}</span>
+                  <b>0{i + 1}/06</b>
+                </div>
+                <div class={`win__body art-${i + 1}`}>
+                  {i === 0 && (
+                    <ul class="ln">
+                      <li style="--j:0"><i />Users: field technicians, 40 sites</li>
+                      <li style="--j:1"><i />Platforms: iOS, Android, web dashboard</li>
+                      <li style="--j:2"><i />Device: BLE sensor, 12-month battery</li>
+                      <li style="--j:3"><i />AI: flag faulty readings on its own</li>
+                      <li style="--j:4"><i />Acceptance: 32 tests, signed off by you</li>
+                      <li style="--j:5" class="dim">v1.0 · signed</li>
+                    </ul>
+                  )}
+                  {i === 1 && (
+                    <div class="gantt">
+                      <div class="gantt__wk">
+                        <span>wk 1</span><span>5</span><span>10</span><span>15</span><span>18</span>
+                      </div>
+                      {[
+                        ['M1 Scope', 0, 11],
+                        ['M2 Prototype', 11, 22],
+                        ['M3 Build', 33, 45],
+                        ['M4 Field test', 78, 22],
+                      ].map(([m, a, w], j) => (
+                        <div class="gantt__row" style={`--j:${j};--a:${a}%;--w:${w}%`}>
+                          <span>{m}</span>
+                          <div><i /></div>
+                        </div>
+                      ))}
+                      <p class="dim">Fixed price per milestone</p>
+                    </div>
+                  )}
+                  {i === 2 && (
+                    <svg class="proto" viewBox="0 0 400 220">
+                      <g class="draw">
+                        <rect x="16" y="78" width="70" height="70" rx="4" pathLength="1" />
+                        <path d="M30 78v-10M44 78v-10M58 78v-10M72 78v-10M30 148v10M44 148v10M58 148v10M72 148v10" pathLength="1" />
+                        <rect x="156" y="78" width="88" height="70" rx="8" pathLength="1" />
+                        <rect x="304" y="14" width="44" height="78" rx="8" pathLength="1" />
+                        <rect x="282" y="132" width="104" height="70" rx="4" pathLength="1" />
+                        <path d="M282 146h104" pathLength="1" />
+                        <path d="M314 34h24M314 46h24M314 58h16M296 162h40M296 174h76M296 186h56" pathLength="1" />
+                      </g>
+                      <g class="nodes">
+                        <circle cx="180" cy="102" r="4" /><circle cx="200" cy="96" r="4" /><circle cx="220" cy="104" r="4" />
+                        <circle cx="190" cy="124" r="4" /><circle cx="212" cy="126" r="4" />
+                        <path d="M180 102l20-6 20 8M180 102l10 22M200 96l-10 28M200 96l12 30M220 104l-8 22M190 124h22" />
+                      </g>
+                      <path class="hot" d="M86 113h70" />
+                      <path class="hot" d="M244 103c30 0 30-50 60-50" />
+                      <path class="hot" d="M244 123c24 0 22 44 38 44" />
+                      <text x="51" y="176">DEVICE</text>
+                      <text x="200" y="176">CLOUD + AI</text>
+                      <text x="326" y="108">APP</text>
+                      <text x="334" y="216">WEB</text>
+                    </svg>
+                  )}
+                  {i === 3 && (
+                    <ul class="ln log">
+                      <li style="--j:0" class="dim">$ ramora ci --all</li>
+                      <li style="--j:1"><b>✓</b> firmware 0.6.0 <em>built · 212 KB</em></li>
+                      <li style="--j:2"><b>✓</b> ios 1.4 (58) <em>→ TestFlight</em></li>
+                      <li style="--j:3"><b>✓</b> android 1.4 (58) <em>→ internal track</em></li>
+                      <li style="--j:4"><b>✓</b> web dashboard <em>→ preview link</em></li>
+                      <li style="--j:5"><b>✓</b> ai model v3 <em>eval F1 0.94</em></li>
+                      <li style="--j:6"><b class="o">●</b> weekly demo <em>Thu 16:00</em><span class="cur" /></li>
+                    </ul>
+                  )}
+                  {i === 4 && (
+                    <div class="field">
+                      <svg viewBox="0 0 400 120" preserveAspectRatio="none">
+                        <path class="grid" d="M0 30h400M0 60h400M0 90h400M80 0v120M160 0v120M240 0v120M320 0v120" />
+                        <path class="wave" pathLength="1" d="M0 70 C20 40 40 90 60 62 S100 30 120 58 S160 96 180 60 S220 28 240 54 S280 92 300 64 S340 34 360 56 S390 80 400 66" />
+                        <line class="scan" x1="0" y1="0" x2="0" y2="120" />
+                      </svg>
+                      <dl>
+                        <div style="--j:0"><dt>Devices online</dt><dd>38/40</dd></div>
+                        <div style="--j:1"><dt>App crash-free</dt><dd>99.7%</dd></div>
+                        <div style="--j:2"><dt>Fixes shipped</dt><dd>12</dd></div>
+                      </dl>
+                    </div>
+                  )}
+                  {i === 5 && (
+                    <div class="tree">
+                      <ul class="ln">
+                        <li style="--j:0">handover/</li>
+                        <li style="--j:1">├─ firmware/ <em>source, build scripts</em><b>✓</b></li>
+                        <li style="--j:2">├─ app-ios/ app-android/<b>✓</b></li>
+                        <li style="--j:3">├─ web/ <em>dashboard, API</em><b>✓</b></li>
+                        <li style="--j:4">├─ ai/ <em>model, training notes</em><b>✓</b></li>
+                        <li style="--j:5">├─ hardware/ <em>schematics, PCB, BOM</em><b>✓</b></li>
+                        <li style="--j:6">├─ docs/ <em>setup, runbooks</em><b>✓</b></li>
+                        <li style="--j:7">└─ ip-assignment.pdf<b>✓</b></li>
+                      </ul>
+                      <span class="stamp">IP transferred<br />Yours</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <a class="proc__more" href="/how-we-work/" data-in style="--d:3">How a project runs <span aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
 <style>
-  .proc__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--s-4);
-    margin-bottom: var(--s-8);
+  .snap,
+  .proc__rail {
+    display: none;
+  }
+  .proc__in {
+    display: grid;
+    gap: var(--s-6);
   }
   h2 {
     max-width: 16em;
@@ -50,101 +207,508 @@ const steps = [
     font-weight: 800;
     font-stretch: 70%;
   }
-  .proc__more {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .proc__line {
-    position: relative;
+  .proc__steps {
     display: grid;
-    gap: var(--s-6);
-    padding-left: var(--s-6);
+    gap: var(--s-8);
+    padding: 0;
+    list-style: none;
   }
-  /* the line: vertical on a phone, horizontal on a wide screen */
-  .proc__line::before {
-    content: '';
-    position: absolute;
-    left: 5px;
-    top: 0.4rem;
-    bottom: 0;
-    width: 1px;
-    background: var(--ink);
-    transform-origin: top left;
+  .proc__steps > li {
+    display: grid;
+    gap: var(--s-5);
   }
-  .proc__line li {
-    position: relative;
-  }
-  .proc__node {
-    position: absolute;
-    left: calc(var(--s-6) * -1);
-    top: 0.3rem;
-    width: 11px;
-    height: 11px;
-    background: var(--paper);
-    border: 2px solid var(--ink);
-  }
-  .proc__line li:last-child .proc__node {
-    background: var(--signal);
-    border-color: var(--signal);
-  }
-  h3 {
-    margin-block: var(--s-2);
-    font-size: var(--t-lg);
-    font-stretch: 74%;
-  }
-  .proc__line p {
-    max-width: 24em;
+  .proc__num {
+    font-family: var(--font-mono);
     font-size: var(--t-sm);
     color: var(--muted);
   }
+  h3 {
+    margin-block: var(--s-2) var(--s-3);
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 1;
+  }
+  .proc__txt p {
+    max-width: 28em;
+    color: var(--muted);
+  }
+  .proc__txt .proc__get {
+    display: inline-flex;
+    gap: var(--s-3);
+    align-items: baseline;
+    margin-top: var(--s-4);
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .proc__get span {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+  }
+  .proc__more {
+    justify-self: start;
+    color: var(--ink);
+    font-weight: 600;
+  }
 
-  @media (min-width: 60rem) {
-    .proc__line {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: var(--s-5);
-      padding: var(--s-7) 0 0;
+  /* the project window: near-black ink, not the deep teal */
+  .win {
+    --w-ink: #eceFec;
+    --w-dim: #8c9691;
+    --w-line: rgb(255 255 255 / 0.08);
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--w-ink);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    box-shadow: 0 30px 60px -30px rgb(16 20 19 / 0.55);
+  }
+  .win__bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--w-line);
+    color: var(--w-dim);
+    font-size: 0.75rem;
+  }
+  .win__bar i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--w-dim);
+  }
+  .win__bar i:first-child {
+    background: var(--signal-bright);
+    border-color: var(--signal-bright);
+  }
+  .win__bar span {
+    margin-left: 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .win__bar b {
+    margin-left: auto;
+    font-weight: 400;
+  }
+  .win__body {
+    position: relative;
+    min-height: 15rem;
+    padding: 1.25rem 1.4rem;
+    overflow-x: auto;
+    background-image:
+      linear-gradient(var(--w-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--w-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .dim {
+    color: var(--w-dim);
+  }
+  .win em {
+    margin-left: 0.5em;
+    font-style: normal;
+    color: var(--w-dim);
+  }
+  .ln {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ln li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
+
+  /* 01 scope: boxes tick */
+  .art-1 li > i {
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 1px solid var(--signal-bright);
+    background: var(--signal-bright);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  /* 02 plan: bars across a week axis */
+  .gantt {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .gantt__row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: center;
+  }
+  .gantt__wk {
+    display: grid;
+    grid-template-columns: 7.5rem repeat(5, 1fr);
+    color: var(--w-dim);
+    font-size: 0.6875rem;
+  }
+  .gantt__wk span:first-child {
+    grid-column: 2;
+  }
+  .gantt__row div {
+    position: relative;
+    height: 0.9rem;
+  }
+  .gantt__row i {
+    position: absolute;
+    left: var(--a);
+    width: var(--w);
+    top: 0;
+    bottom: 0;
+    background: var(--w-ink);
+    transform-origin: left;
+  }
+  .gantt__row:last-of-type i {
+    background: var(--signal-bright);
+  }
+  .gantt .dim {
+    margin-top: 0.4rem;
+  }
+
+  /* 03 prototype: device -> cloud + AI -> app and web */
+  .proto {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: none;
+    stroke: var(--w-ink);
+    stroke-width: 1.5;
+  }
+  .proto .nodes {
+    stroke: var(--w-dim);
+  }
+  .proto .nodes circle {
+    fill: var(--w-dim);
+  }
+  .proto .hot {
+    stroke: var(--signal-bright);
+    stroke-dasharray: 6 5;
+  }
+  .proto text {
+    fill: var(--w-dim);
+    stroke: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-anchor: middle;
+  }
+
+  /* 04 build log */
+  .log b {
+    color: #7fd18b;
+    font-weight: 400;
+  }
+  .log b.o {
+    color: var(--signal-bright);
+  }
+  .cur {
+    width: 0.55rem;
+    height: 1rem;
+    background: var(--w-ink);
+  }
+
+  /* 05 field test */
+  .field svg {
+    display: block;
+    width: 100%;
+    height: 7rem;
+    fill: none;
+  }
+  .field .grid {
+    stroke: var(--w-line);
+  }
+  .field .wave {
+    stroke: var(--signal-bright);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .field .scan {
+    stroke: var(--w-ink);
+    stroke-opacity: 0.5;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+  .field dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+  }
+  .field dl div {
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--w-line);
+    background: rgb(255 255 255 / 0.03);
+  }
+  .field dt {
+    color: var(--w-dim);
+    font-size: 0.6875rem;
+  }
+  .field dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  /* 06 handover */
+  .tree {
+    position: relative;
+    padding-bottom: 3.25rem;
+  }
+  .tree b {
+    margin-left: auto;
+    padding-left: 1rem;
+    color: #7fd18b;
+    font-weight: 400;
+  }
+  .stamp {
+    position: absolute;
+    right: 0.5rem;
+    bottom: -0.25rem;
+    padding: 0.5rem 0.8rem;
+    border: 2px solid var(--signal-bright);
+    color: var(--signal-bright);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    transform: rotate(-8deg);
+    background: color-mix(in srgb, var(--ink) 85%, transparent);
+  }
+
+  /* pinned version: rail + one step at a time */
+  @media (min-width: 60rem) and (min-height: 40rem) {
+    :global(.js) .proc {
+      display: block;
+      height: calc(var(--steps) * 100svh);
+      min-height: 0;
+      padding-top: 0;
+      scroll-snap-align: none;
     }
-    .proc__line::before {
+    :global(.js) .snap {
+      display: block;
+      position: absolute;
+      top: calc(var(--k) * 100svh);
+      left: 0;
+      width: 1px;
+      height: 100svh;
+      pointer-events: none;
+    }
+    :global(.js) .proc__pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding-top: var(--hdr);
+      display: grid;
+      align-items: center;
+    }
+    :global(.js) .proc__in {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-areas:
+        'head win'
+        'rail win'
+        'txt  win'
+        'more win';
+      grid-template-rows: auto auto 1fr auto;
+      column-gap: var(--s-9);
+      row-gap: var(--s-5);
+      align-items: start;
+    }
+    :global(.js) .proc__head {
+      grid-area: head;
+    }
+    :global(.js) h2 {
+      font-size: var(--t-xl);
+    }
+    :global(.js) .proc__steps,
+    :global(.js) .proc__steps > li {
+      display: contents;
+    }
+    :global(.js) .proc__txt {
+      grid-area: txt;
+    }
+    :global(.js) .win {
+      grid-area: win;
+      align-self: center;
+    }
+    :global(.js) .win__body {
+      min-height: 19rem;
+    }
+    :global(.js) .proc__more {
+      grid-area: more;
+    }
+
+    /* the rail: six numbers over a bar that fills with the scroll */
+    :global(.js) .proc__rail {
+      grid-area: rail;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding-bottom: var(--s-3);
+      font-family: var(--font-mono);
+      font-size: var(--t-xs);
+    }
+    .proc__rail::before,
+    .proc__rail::after {
+      content: '';
+      position: absolute;
       left: 0;
       right: 0;
-      top: 5px;
-      bottom: auto;
-      width: auto;
-      height: 1px;
+      bottom: 0;
+      height: 3px;
+      background: var(--rule);
     }
-    .proc__node {
-      left: 0;
-      top: calc(var(--s-7) * -1);
+    .proc__rail::after {
+      right: auto;
+      width: calc((var(--p, 0) * 5 + 1) / 6 * 100%);
+      background: var(--signal);
+    }
+    .proc__rail a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .proc__rail a.is-on {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* only the step at the current stop shows */
+    :global(.js) .proc__txt,
+    :global(.js) .win {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(1.5rem);
+      transition:
+        opacity 400ms var(--ease),
+        transform 550ms var(--ease),
+        visibility 0s 400ms;
+    }
+    :global(.js) .win {
+      transform: translateY(1.5rem) scale(0.97);
+    }
+    :global(.js) .is-on > .proc__txt,
+    :global(.js) .is-on > .win {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 100ms, 100ms, 0s;
+    }
+    :global(.js) .proc__num {
+      font-size: var(--t-md);
+      color: var(--signal-text);
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .proc__line::before {
-      transform: scale(0);
-      transition: transform 1800ms var(--ease) 200ms;
+  /* the window plays its step when it arrives (pinned only; elsewhere it is shown finished) */
+  @media (min-width: 60rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+    :global(.js) .is-on .ln li,
+    :global(.js) .is-on .field dl div {
+      animation: line 380ms var(--ease) both;
+      animation-delay: calc(var(--j) * 160ms + 350ms);
     }
-    :global(.js) .proc.is-in .proc__line::before {
-      transform: none;
+    :global(.js) .is-on .art-1 li > i {
+      animation: tick 300ms var(--ease) both;
+      animation-delay: calc(var(--j) * 160ms + 500ms);
     }
-    :global(.js) .proc__node {
-      transform: scale(0) rotate(45deg);
-      transition: transform 500ms var(--ease);
-      transition-delay: calc(var(--i) * 260ms + 300ms);
+    :global(.js) .is-on .gantt__row i {
+      animation: grow 700ms var(--ease) both;
+      animation-delay: calc(var(--j) * 220ms + 400ms);
     }
-    :global(.js) .proc.is-in .proc__node {
-      transform: none;
+    :global(.js) .is-on .proto .draw * {
+      stroke-dasharray: 1;
+      animation: draw 900ms var(--ease) both 300ms;
     }
-    :global(.js) .proc__line li > :not(.proc__node) {
+    :global(.js) .is-on .proto .nodes {
+      animation: line 500ms var(--ease) both 900ms;
+    }
+    :global(.js) .is-on .proto .hot {
+      animation:
+        fade 300ms both 1100ms,
+        flow 0.8s linear infinite;
+    }
+    :global(.js) .is-on .cur {
+      animation: blink 1s steps(1) infinite;
+    }
+    :global(.js) .is-on .field .wave {
+      stroke-dasharray: 1;
+      animation: draw 1400ms var(--ease) both 300ms;
+    }
+    :global(.js) .is-on .field .scan {
+      animation: scan 3s linear infinite 1700ms;
+    }
+    :global(.js) .is-on .stamp {
+      animation: stamp 400ms cubic-bezier(0.3, 1.6, 0.5, 1) both 1700ms;
+    }
+  }
+  @keyframes line {
+    from {
       opacity: 0;
-      transform: translateY(1rem);
-      transition:
-        opacity 600ms var(--ease),
-        transform 600ms var(--ease);
-      transition-delay: calc(var(--i) * 260ms + 380ms);
+      transform: translateY(0.5rem);
     }
-    :global(.js) .proc.is-in .proc__line li > * {
+  }
+  @keyframes tick {
+    from {
+      background: transparent;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -11;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes scan {
+    to {
       opacity: 1;
-      transform: none;
+      transform: translateX(400px);
+    }
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: rotate(-8deg) scale(1.8);
     }
   }
 </style>

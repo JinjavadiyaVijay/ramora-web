@@ -5,6 +5,7 @@ import PageHero from '../../components/PageHero.astro';
 import QuickEnquiry from '../../components/QuickEnquiry.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import BatteryCalculator from '../../components/BatteryCalculator.astro';
+import SignalChain from '../../components/SignalChain.astro';
 import { services } from '../../data/services';
 import { site } from '../../config/site';
 
@@ -144,6 +145,22 @@ const schema = [
           <p class="calc__more">
             The arithmetic behind it is in <a href="/blog/ble-sensor-battery-life/">Estimating battery life for a Bluetooth LE sensor</a>.
           </p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.slug === 'iot-systems' && (
+      <section class="sec sec--deep on-deep" data-scene>
+        <div class="wrap">
+          <div class="sec__head">
+            <p class="eyebrow" data-in>Try it</p>
+            <h2 class="h2" data-in style="--d:1">Follow one reading from the sensor to the cloud.</h2>
+          </div>
+          <div data-in style="--d:2">
+            <SignalChain />
+          </div>
         </div>
       </section>
     )

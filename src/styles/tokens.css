@@ -51,6 +51,8 @@
   --w-page: 78rem;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --margin-col: 10rem;
+  --hdr: 4.0625rem; /* height of the sticky header */
+  --pin-step: 70svh; /* scroll distance for one stop of a pinned scene */
 
   /* motion: one curve site-wide */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);

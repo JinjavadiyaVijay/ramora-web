@@ -1,4 +1,5 @@
-// The five layers of a connected product. Used by the home page stack and the signal-chain figure.
+// `layers`: the five layers of a connected product, for the signal-chain figure on the IoT service page.
+// `practices`: the three things Ramora builds, for the home page stack.
 export const layers = [
   {
     id: 'sensor',
@@ -44,5 +45,43 @@ export const layers = [
     tags: ['AWS IoT Core', 'PostgreSQL', 'Python', 'React'],
     href: '/services/web-dashboards/',
     link: 'Web development',
+  },
+];
+
+export const practices = [
+  {
+    id: 'software',
+    name: 'Software',
+    title: 'Web and mobile products people use every day.',
+    body: 'Web platforms, dashboards and portals, and iOS and Android apps. Designed against real data volumes, on a foundation that keeps growing without a rewrite.',
+    tags: ['React', 'Next.js', 'Node.js', 'Python', 'iOS', 'Android', 'Flutter'],
+    links: [
+      { href: '/services/web-dashboards/', label: 'Web development' },
+      { href: '/services/mobile-apps/', label: 'App development' },
+    ],
+  },
+  {
+    id: 'ai',
+    name: 'AI',
+    title: 'AI inside the product, not bolted on.',
+    body: 'Assistants and search grounded in your own documents, and automation that stops and asks when it is unsure. Sized so it is fast and cheap enough to be used.',
+    tags: ['LLM APIs', 'Embeddings', 'RAG', 'Agents', 'Evaluation'],
+    links: [
+      { href: '/services/ai-integration/', label: 'AI integration' },
+      { href: '/services/ai-solutions/', label: 'AI solutions' },
+    ],
+  },
+  {
+    id: 'hardware',
+    name: 'Hardware',
+    title: 'Devices, from the board to the radio.',
+    body: 'Circuit boards designed with the firmware and the enclosure in mind, embedded C on Nordic and ST microcontrollers, and Bluetooth LE, LTE-M or LoRaWAN links sized to the battery.',
+    tags: ['nRF52', 'STM32', 'Embedded C / C++', 'Bluetooth LE 5', 'LTE-M / NB-IoT', 'LoRaWAN'],
+    links: [
+      { href: '/services/firmware/', label: 'Firmware' },
+      { href: '/services/bluetooth-le/', label: 'Bluetooth LE' },
+      { href: '/services/iot-systems/', label: 'IoT systems' },
+      { href: '/services/hardware-design/', label: 'Hardware design' },
+    ],
   },
 ];

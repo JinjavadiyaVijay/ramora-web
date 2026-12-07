@@ -581,3 +581,13 @@ img[src*='/img/idea'],
 img[src*='-overview-'] {
   filter: grayscale(1) contrast(1.08);
 }
+
+/* a scene: a full section whose [data-in] children enter together; some scenes pin (scenes.ts) */
+.scene {
+  position: relative;
+  display: grid;
+  padding-block: var(--s-8);
+}
+.scene__in {
+  align-self: center;
+}

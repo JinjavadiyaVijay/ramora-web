@@ -1,5 +1,5 @@
 ---
-// Scene 3. Six tiles; each icon is one path that draws itself when the scene arrives.
+// Scene 3. One tile per service plus a closing prompt; each icon is one path that draws itself when the scene arrives.
 import { services } from '../../data/services';
 
 const icons: Record<string, string> = {
@@ -20,7 +20,7 @@ const icons: Record<string, string> = {
     <header class="tiles__head">
       <div>
         <p class="label" data-in>Services</p>
-        <h2 data-in style="--d:1">Five core capabilities. One team.</h2>
+        <h2 data-in style="--d:1">Eight services. One team.</h2>
       </div>
       <a class="tiles__all" href="/services/" data-in style="--d:2">All services <span aria-hidden="true">→</span></a>
     </header>
@@ -43,6 +43,13 @@ const icons: Record<string, string> = {
           </li>
         ))
       }
+      <li data-in style={`--d:${services.length + 2}`}>
+        <a class="tile tile--ask" href="/contact/">
+          <span class="label">Not sure which?</span>
+          <span class="tile__name">Tell us the problem. We will say which of these it needs.</span>
+          <span class="tile__ask">Talk to an engineer <span aria-hidden="true">→</span></span>
+        </a>
+      </li>
     </ul>
   </div>
 </section>
@@ -86,6 +93,18 @@ const icons: Record<string, string> = {
     transition:
       background-color 350ms var(--ease),
       color 350ms var(--ease);
+  }
+  .tile--ask {
+    align-content: space-between;
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .tile--ask .label {
+    color: var(--on-deep-muted);
+  }
+  .tile__ask {
+    color: var(--signal-bright);
+    font-weight: 700;
   }
   .tile__top {
     display: flex;

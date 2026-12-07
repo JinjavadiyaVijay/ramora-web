@@ -1,28 +1,28 @@
 ---
-// Home is a set of full-screen scenes. On a wide screen one scroll moves one scene
-// (CSS scroll snapping); on a phone it is an ordinary page.
+// Home is a set of full-screen scenes, scrolled freely. Three of them pin while their content steps through.
 import Base from '../layouts/Base.astro';
 import Hero from '../components/home/Hero.astro';
 import LayerStack from '../components/home/LayerStack.astro';
 import ServiceTiles from '../components/home/ServiceTiles.astro';
-import SignalChain from '../components/SignalChain.astro';
-import ProcessLine from '../components/home/ProcessLine.astro';
+import ProcessTeaser from '../components/home/ProcessTeaser.astro';
 import WorkReel from '../components/home/WorkReel.astro';
 import Handover from '../components/home/Handover.astro';
 import { site } from '../config/site';
 
 const scenes = [
   ['top', 'Intro'],
-  ['layers', 'The stack'],
+  ['layers', 'What we build'],
   ['services', 'Services'],
-  ['live', 'Live data'],
   ['process', 'Process'],
   ['work', 'Work'],
   ['yours', 'Handover'],
 ];
 ---
 
-<Base title="Ramora Technologies | Firmware, BLE and IoT Engineering" description={site.description}>
+<Base
+  title="Ramora Technologies | Software, AI and Hardware Engineering"
+  description="Ramora Technologies builds web apps, mobile apps, AI features and connected hardware. One engineering team in Rajkot, India, from first idea to launch."
+>
 
   <nav class="dots" aria-label="Sections of this page">
     {
@@ -38,99 +38,20 @@ const scenes = [
   <LayerStack />
   <ServiceTiles />
 
-  <section class="scene live on-deep" id="live" data-scene>
-    <div class="wrap scene__in">
-      <h2 class="live__title" data-in>Follow one reading from the sensor to the cloud.</h2>
-      <div data-in style="--d:2"><SignalChain /></div>
-    </div>
-  </section>
-
-  <ProcessLine />
+  <ProcessTeaser />
   <WorkReel />
   <Handover />
 </Base>
 
-<script>
-  // 3. One turn of the wheel moves exactly one stop. CSS snapping alone handles touch,
-  //    keyboard and the scrollbar, but lets a single wheel notch fall back.
-  const wide = matchMedia('(min-width: 60rem) and (min-height: 40rem)');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let locked = false;
-  const stops = () => {
-    const tops = [...document.querySelectorAll<HTMLElement>('.scene')].flatMap((s) => {
-      const marks = [...s.querySelectorAll<HTMLElement>(':scope > .snap')];
-      return (marks.length ? marks : [s]).map((m) => Math.round(m.getBoundingClientRect().top + scrollY));
-    });
-    tops[0] = 0;
-    return [...tops, document.documentElement.scrollHeight - innerHeight];
-  };
-  addEventListener(
-    'wheel',
-    (e) => {
-      if (!wide.matches || calm.matches || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      e.preventDefault();
-      if (locked || Math.abs(e.deltaY) < 4) return;
-      const all = stops();
-      const here = all.reduce((best, y, i) => (Math.abs(y - scrollY) < Math.abs(all[best] - scrollY) ? i : best), 0);
-      const next = all[here + Math.sign(e.deltaY)];
-      if (next === undefined) return;
-      locked = true;
-      scrollTo({ top: next, behavior: 'smooth' });
-      // shortcut: a fixed lock, long enough for the smooth scroll and a trackpad's coasting
-      setTimeout(() => (locked = false), 850);
-    },
-    { passive: false },
-  );
-</script>
-
 <style is:global>
-  :root {
-    --hdr: 4.0625rem; /* height of the sticky header, which sits over the top of each scene */
-  }
-
-  .scene {
-    position: relative;
-    display: grid;
-    padding-block: var(--s-8);
-  }
-  .scene__in {
-    align-self: center;
-  }
-  .live {
-    background: var(--deep);
-    color: var(--on-deep);
-  }
-  .live__title {
-    max-width: 16em;
-    margin-bottom: var(--s-6);
-    font-weight: 800;
-    font-stretch: 70%;
-  }
-
-  /* one scroll, one scene */
   @media (min-width: 60rem) and (min-height: 40rem) {
-    html:has(.scene) {
-      scroll-snap-type: y mandatory;
-      scroll-padding-top: 0;
-    }
     .scene {
       min-height: 100svh;
       padding-block: var(--hdr) 0;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
     }
-    .scene .snap {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-    /* the first scene sits under the header, so its stop is the very top of the page */
     .scene.hero {
       min-height: calc(100svh - 6rem);
       padding-top: 0;
-      scroll-margin-top: 12rem;
-    }
-    html:has(.scene) .ftr {
-      scroll-snap-align: end;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -146,35 +67,43 @@ const scenes = [
   @media (min-width: 60rem) and (min-height: 40rem) {
     .dots {
       position: fixed;
-      right: 0.9rem;
+      right: 0.4rem;
       top: 50%;
       z-index: 15;
       display: grid;
-      gap: 0.5rem;
       transform: translateY(-50%);
       mix-blend-mode: difference;
     }
     .dots a {
       position: relative;
       display: block;
+      width: 1.5rem;
+      height: 1.5rem;
+      opacity: 0.4;
+      transition: opacity 300ms var(--ease);
+    }
+    .dots a::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      margin: auto;
       width: 0.5rem;
       height: 0.5rem;
       background: #fff;
-      opacity: 0.4;
-      transition:
-        height 300ms var(--ease),
-        opacity 300ms var(--ease);
+      transition: height 300ms var(--ease);
     }
     .dots a[aria-current] {
-      height: 1.75rem;
       opacity: 1;
+    }
+    .dots a[aria-current]::before {
+      height: 1.5rem;
     }
     .dots a:hover {
       opacity: 1;
     }
     .dots span {
       position: absolute;
-      right: 1.1rem;
+      right: 1.6rem;
       top: 50%;
       transform: translateY(-50%);
       color: #fff;

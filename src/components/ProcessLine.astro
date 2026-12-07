@@ -1,45 +1,8 @@
 ---
-// Scene 5. On a wide screen the scene pins for six scrolls: the rail fills, and the
+// The project story. On a wide screen the section pins for six stops: the rail fills, and the
 // window on the right shows the thing you hold at the end of each step.
 // On a phone, or without JavaScript, it is a plain list with every window shown.
-const steps = [
-  {
-    name: 'Requirements',
-    body: 'We turn the idea into a written scope: users, platforms, devices, data and AI. You check us against it.',
-    get: 'A signed scope document',
-    file: 'scope.md',
-  },
-  {
-    name: 'Plan',
-    body: 'Milestones with a timeline and a fixed cost for each, so you know what lands when.',
-    get: 'A milestone plan and price',
-    file: 'plan.timeline',
-  },
-  {
-    name: 'Prototype',
-    body: 'The riskiest part first: a clickable app, a working board, or a model running on your real data.',
-    get: 'A prototype you can try',
-    file: 'prototype',
-  },
-  {
-    name: 'Build',
-    body: 'Weekly demos and a shared board. Every build lands where you can test it: TestFlight, a preview link, a device on your desk.',
-    get: 'A new build every week',
-    file: 'build.log',
-  },
-  {
-    name: 'Field test',
-    body: 'Real users, real sites, real networks. We watch the data and fix what shows up.',
-    get: 'A field report and the fixes',
-    file: 'field/live',
-  },
-  {
-    name: 'Handover',
-    body: 'Source code, design files, models, documentation and IP, transferred to you. No lock-in.',
-    get: 'Everything, in your name',
-    file: 'handover/',
-  },
-];
+import { process as steps } from '../data/process';
 const n = steps.length;
 ---
 
@@ -103,9 +66,9 @@ const n = steps.length;
                       </div>
                       {[
                         ['M1 Scope', 0, 11],
-                        ['M2 Prototype', 11, 22],
+                        ['M2 Design', 11, 22],
                         ['M3 Build', 33, 45],
-                        ['M4 Field test', 78, 22],
+                        ['M4 Test', 78, 22],
                       ].map(([m, a, w], j) => (
                         <div class="gantt__row" style={`--j:${j};--a:${a}%;--w:${w}%`}>
                           <span>{m}</span>
@@ -187,7 +150,6 @@ const n = steps.length;
         }
       </ol>
 
-      <a class="proc__more" href="/how-we-work/" data-in style="--d:3">How a project runs <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -250,11 +212,6 @@ const n = steps.length;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--signal-text);
-  }
-  .proc__more {
-    justify-self: start;
-    color: var(--ink);
-    font-weight: 600;
   }
 
   /* the project window, in logo navy */
@@ -496,7 +453,7 @@ const n = steps.length;
   @media (min-width: 60rem) and (min-height: 40rem) {
     :global(.js) .proc {
       display: block;
-      height: calc(var(--steps) * 100svh);
+      height: calc(100svh + (var(--steps) - 1) * var(--pin-step));
       min-height: 0;
       padding-top: 0;
       scroll-snap-align: none;
@@ -504,7 +461,7 @@ const n = steps.length;
     :global(.js) .snap {
       display: block;
       position: absolute;
-      top: calc(var(--k) * 100svh);
+      top: calc(var(--k) * var(--pin-step));
       left: 0;
       width: 1px;
       height: 100svh;
@@ -523,9 +480,8 @@ const n = steps.length;
       grid-template-areas:
         'head win'
         'rail win'
-        'txt  win'
-        'more win';
-      grid-template-rows: auto auto 1fr auto;
+        'txt  win';
+      grid-template-rows: auto auto 1fr;
       column-gap: var(--s-9);
       row-gap: var(--s-5);
       align-items: start;
@@ -549,9 +505,6 @@ const n = steps.length;
     }
     :global(.js) .win__body {
       min-height: 19rem;
-    }
-    :global(.js) .proc__more {
-      grid-area: more;
     }
 
     /* the rail: six numbers over a bar that fills with the scroll */

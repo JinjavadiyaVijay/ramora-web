@@ -2,45 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
-
-const steps = [
-  {
-    name: 'Requirements',
-    text: 'We write down what the product must do, who uses it, where it lives and how long it has to run. You do not need a finished specification to start.',
-    out: 'A written scope you can check us against',
-    icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5',
-  },
-  {
-    name: 'Plan',
-    text: 'Scope, timeline and cost, broken into milestones. You see the whole plan before anything is built.',
-    out: 'A milestone plan with a cost for each stage',
-    icon: 'M4 6h10M4 12h16M4 18h7M17 4v4M20 16v4',
-  },
-  {
-    name: 'Prototype',
-    text: 'The riskiest questions are answered first, on a working build: will the radio reach, will the battery last, will users get it.',
-    out: 'A working prototype you can try',
-    icon: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
-  },
-  {
-    name: 'Build',
-    text: 'Hardware, firmware, app, web and cloud are developed side by side, by people who talk to each other every day.',
-    out: 'Builds you can try, every milestone',
-    icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
-  },
-  {
-    name: 'Test in the field',
-    text: 'The product is used where it will actually live, by the people who will use it. What we learn goes back into the design.',
-    out: 'A product proven outside the lab',
-    icon: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
-  },
-  {
-    name: 'Handover',
-    text: 'Everything is transferred to you, in a state another engineer could pick up without us.',
-    out: 'Source, design files, documentation and IP',
-    icon: 'M4 12l5 5L20 6',
-  },
-];
+import ProcessLine from '../components/ProcessLine.astro';
+import { process as steps } from '../data/process';
 
 const rhythm = [
   { when: 'Every week', what: 'An update call: what was done, what is next, what is in the way.' },
@@ -79,7 +42,7 @@ const own = [
     lede="Handing a product to an outside team is a risk. This page is how we reduce it: what happens at each step, what you see while we work, and what you own at the end."
     tags={steps.map((s) => s.name)}
   >
-    <a class="btn" href="#steps">See the steps <span class="arrow" aria-hidden="true">↓</span></a>
+    <a class="btn" href="#process">See the steps <span class="arrow" aria-hidden="true">↓</span></a>
     <a class="btn btn--ghost" href="/contact/">Start a project</a>
     <div slot="art" class="mt">
       <div class="mt__bar"><i></i><i></i><i></i><span>milestones · example-project</span></div>
@@ -99,37 +62,8 @@ const own = [
     </div>
   </PageHero>
 
-  <!-- 1. The journey: cards alternate along a line that fills -->
-  <section class="sec jr" id="steps" data-scene>
-    <div class="wrap">
-      <div class="sec__head sec__head--center">
-        <p class="eyebrow" data-in>The steps</p>
-        <h2 class="h2" data-in style="--d:1">Six steps. Each ends with something in your hands.</h2>
-      </div>
-      <ol class="jr__list">
-        {
-          steps.map((s, i) => (
-            <li class="jr__item" data-in>
-              <span class="jr__dot" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d={s.icon} />
-                </svg>
-              </span>
-              <article class="jr__card card">
-                <span class="jr__n">Step 0{i + 1}</span>
-                <h3>{s.name}</h3>
-                <p>{s.text}</p>
-                <p class="jr__out">
-                  <span>You receive</span>
-                  {s.out}
-                </p>
-              </article>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <!-- 1. The story: pins and steps through six stops -->
+  <ProcessLine />
 
   <!-- 2. What you see while we work: a project board beside the rhythm -->
   <section class="sec sec--white vis" data-scene>
@@ -338,124 +272,6 @@ const own = [
   @keyframes blink {
     50% {
       opacity: 0.3;
-    }
-  }
-
-  /* journey */
-  .jr__list {
-    position: relative;
-    display: grid;
-    gap: var(--s-6);
-    padding: 0;
-    list-style: none;
-  }
-  .jr__list::before,
-  .jr__list::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 1.5rem;
-    width: 2px;
-    background: var(--rule);
-  }
-  .jr__list::after {
-    background: linear-gradient(var(--signal), var(--signal-bright));
-    transform-origin: top;
-    transform: scaleY(0);
-    transition: transform 2.4s var(--ease) 300ms;
-  }
-  .jr.is-in .jr__list::after {
-    transform: none;
-  }
-  .jr__item {
-    position: relative;
-    padding-left: 4.25rem;
-  }
-  .jr__dot {
-    position: absolute;
-    left: 0;
-    top: 1.25rem;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    background: var(--deep);
-    box-shadow: 0 0 0 6px var(--paper);
-  }
-  .jr__dot svg {
-    width: 1.3rem;
-    fill: none;
-    stroke: var(--signal-bright);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .jr__card {
-    display: grid;
-    gap: var(--s-3);
-    padding: var(--s-6);
-  }
-  .jr__n {
-    font-family: var(--font-mono);
-    font-size: var(--t-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--signal-text);
-  }
-  .jr__card h3 {
-    font-size: var(--t-xl);
-    font-weight: 800;
-    font-stretch: 70%;
-    line-height: 1;
-  }
-  .jr__card > p:not(.jr__out) {
-    color: var(--muted);
-  }
-  .jr__out {
-    display: grid;
-    gap: 0.2rem;
-    margin-top: var(--s-2);
-    padding: var(--s-3) var(--s-4);
-    border: 1.5px dashed var(--signal);
-    border-radius: var(--r);
-    background: rgb(232 80 10 / 0.05);
-    font-weight: 700;
-  }
-  .jr__out span {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--signal-text);
-  }
-  @media (min-width: 56rem) {
-    .jr__list::before,
-    .jr__list::after {
-      left: 50%;
-      translate: -1px 0;
-    }
-    .jr__item {
-      width: 50%;
-      padding: 0 4rem 0 0;
-    }
-    .jr__item:nth-child(even) {
-      margin-left: 50%;
-      padding: 0 0 0 4rem;
-    }
-    .jr__item:nth-child(n + 2) {
-      margin-top: -5rem;
-    }
-    .jr__dot {
-      left: auto;
-      right: -1.5rem;
-    }
-    .jr__item:nth-child(even) .jr__dot {
-      right: auto;
-      left: -1.5rem;
     }
   }
 

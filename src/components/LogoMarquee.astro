@@ -1,0 +1,119 @@
+---
+// Two rows of technology tiles drifting in opposite directions. Logos come from the old
+// site; ones with a baked-in background (Python, Java, C) are shown as text tiles instead.
+interface Props {
+  /** Limit to these names, in order; default is everything. */
+  only?: string[];
+}
+const all: { name: string; src?: string }[] = [
+  { name: 'React', src: '/img/logos/react-js.webp' },
+  { name: 'React Native', src: '/img/logos/222-2224799-react-native-development-react-native-logo-png.webp' },
+  { name: 'Flutter', src: '/img/logos/flutter.webp' },
+  { name: 'Swift', src: '/img/logos/swift.webp' },
+  { name: 'Kotlin', src: '/img/logos/kotlin.webp' },
+  { name: 'Android', src: '/img/logos/android-logo-android-icon-free-free-vector.webp' },
+  { name: 'iOS', src: '/img/logos/applw.webp' },
+  { name: 'Angular', src: '/img/logos/angular.webp' },
+  { name: 'Java', src: '/img/logos/java1.webp' },
+  { name: 'Python' },
+  { name: 'Node.js' },
+  { name: 'TypeScript' },
+  { name: 'LLM APIs' },
+  { name: 'Nordic', src: '/img/logos/nordic.webp' },
+  { name: 'Espressif', src: '/img/logos/espressif.webp' },
+  { name: 'STM32', src: '/img/logos/stm32.webp' },
+  { name: 'FreeRTOS', src: '/img/logos/rtos.webp' },
+  { name: 'Bluetooth LE', src: '/img/logos/ble.webp' },
+  { name: 'LoRaWAN', src: '/img/logos/lorawan.webp' },
+  { name: 'MQTT', src: '/img/logos/mqti.webp' },
+  { name: 'Arduino', src: '/img/logos/arduino.webp' },
+  { name: 'Raspberry Pi', src: '/img/logos/raspberrypi.webp' },
+  { name: 'C / C++' },
+];
+const { only } = Astro.props;
+const list = only ? only.map((n) => all.find((a) => a.name === n) ?? { name: n }) : all;
+const half = Math.ceil(list.length / 2);
+const rows = [list.slice(0, half), list.slice(half)];
+---
+
+<div class="lm" role="list" aria-label="Technologies we use">
+  {
+    rows.map((row, r) => (
+      <div class={`lm__row ${r ? 'lm__row--rev' : ''}`}>
+        {[0, 1].map((copy) => (
+          <div class="lm__set" aria-hidden={copy ? 'true' : undefined}>
+            {row.map((t) => (
+              <span class="lm__tile" role={copy ? undefined : 'listitem'}>
+                {t.src ? <img src={t.src} alt="" loading="lazy" decoding="async" /> : <b aria-hidden="true">{t.name.slice(0, 2)}</b>}
+                <span>{t.name}</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .lm {
+    display: grid;
+    gap: var(--s-4);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .lm__row {
+    display: flex;
+    width: max-content;
+  }
+  .lm__set {
+    display: flex;
+    gap: var(--s-4);
+    padding-right: var(--s-4);
+  }
+  .lm__tile {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+    border-radius: 99px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .lm__tile img,
+  .lm__tile b {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    object-fit: contain;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .lm__tile b {
+    display: grid;
+    place-items: center;
+    background: var(--deep);
+    color: var(--signal-bright);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lm__row {
+      animation: lm 45s linear infinite;
+    }
+    .lm__row--rev {
+      animation-direction: reverse;
+      animation-duration: 52s;
+    }
+    .lm:hover .lm__row {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes lm {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

@@ -2,9 +2,9 @@
 export const site = {
   name: 'Ramora Technologies',
   legalName: 'Ramora Technologies Pvt Ltd',
-  tagline: 'The device and its app, built by one team.',
+  tagline: 'Web, apps, AI and connected devices — built by one team.',
   description:
-    'Ramora Technologies builds connected devices: embedded firmware, Bluetooth Low Energy, hardware, and the mobile and web software that talks to them.',
+    'Ramora Technologies is a software and engineering company. We build web applications, mobile apps, AI-powered solutions and IoT systems — and the firmware, hardware and Bluetooth that make connected products work.',
   url: 'https://ramoradev.com',
   email: 'info@ramoradev.com',
   phone: '+91 93160 41187',

@@ -1,6 +1,9 @@
 ---
 import { nav, site } from '../config/site';
+import { services } from '../data/services';
 const year = new Date().getFullYear();
+const soft = services.filter((s) => s.side === 'software');
+const hard = services.filter((s) => s.side === 'device');
 ---
 
 <footer class="ftr on-deep">
@@ -33,14 +36,15 @@ const year = new Date().getFullYear();
         </ul>
       </div>
       <div>
-        <p class="label">Services</p>
+        <p class="label">Software</p>
         <ul>
-          <li><a href="/services/firmware/">Firmware</a></li>
-          <li><a href="/services/bluetooth-le/">Bluetooth LE</a></li>
-          <li><a href="/services/iot-systems/">IoT systems</a></li>
-          <li><a href="/services/hardware-design/">Hardware design</a></li>
-          <li><a href="/services/mobile-apps/">Mobile apps</a></li>
-          <li><a href="/services/web-dashboards/">Web dashboards</a></li>
+          {soft.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="label">Device</p>
+        <ul>
+          {hard.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}
         </ul>
       </div>
     </div>

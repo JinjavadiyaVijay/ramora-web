@@ -34,7 +34,7 @@ export const layers = [
     body: 'Pairing, reconnecting in the background, syncing stored readings, updating firmware. The phone side is written by the same team as the firmware, against the same packet definitions.',
     tags: ['iOS', 'Android', 'Flutter'],
     href: '/services/mobile-apps/',
-    link: 'Mobile apps',
+    link: 'App development',
   },
   {
     id: 'cloud',
@@ -43,6 +43,6 @@ export const layers = [
     body: 'Ingestion, storage, alerts, and a dashboard people can use: provisioning, live telemetry, history and export, running on your own cloud account.',
     tags: ['AWS IoT Core', 'PostgreSQL', 'Python', 'React'],
     href: '/services/web-dashboards/',
-    link: 'Web dashboards',
+    link: 'Web development',
   },
 ];

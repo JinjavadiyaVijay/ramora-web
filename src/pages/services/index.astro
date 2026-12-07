@@ -1,28 +1,548 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import CapList from '../../components/CapList.astro';
+import PageHero from '../../components/PageHero.astro';
+import LogoMarquee from '../../components/LogoMarquee.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { services } from '../../data/services';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const soft = services.filter((s) => s.side === 'software');
+const dev = services.filter((s) => s.side === 'device');
+const tags = [...new Set(services.flatMap((s) => s.tags))];
+
+// One photo tile per industry, taken from the case studies that have a picture.
+const industries = [
+  { name: 'Marine and fisheries', id: 'depth-temp-logger', text: 'Loggers and gear trackers that survive salt water and pressure.' },
+  { name: 'Diving safety', id: 'diver-safety', text: 'Acoustic links and telemetry where radio does not reach.' },
+  { name: 'Asset tracking', id: 'asset-tracker', text: 'Trackers, beacons and geofences for fleets and equipment.' },
+  { name: 'Rail and construction', id: 'rtk-positioning', text: 'Positioning that keeps people out of danger zones.' },
+  { name: 'Sport and timing', id: 'timing-system', text: 'Timing gates and wearables that work outdoors.' },
+]
+  .map((i) => ({ ...i, img: work.find((w) => w.id === i.id)?.data.image }))
+  .filter((i) => i.img);
+
+const models = [
+  { n: '01', name: 'Full product build', text: 'You bring the idea; we plan, design, build and hand over the whole product.', href: '/how-we-work/' },
+  { n: '02', name: 'One layer only', text: 'Missing the app, the firmware or the AI piece? We deliver it to your interfaces.', href: '/how-we-work/' },
+  { n: '03', name: 'Engineers by the month', text: 'Named engineers join your stand-ups, tools and repository.', href: '/hire/' },
+];
 ---
 
 <Base
-  title="Embedded, BLE, IoT and App Development Services | Ramora"
-  description="One team for the whole connected product: firmware, hardware design, Bluetooth LE, IoT systems, mobile apps and web dashboards. See what we take on and how."
+  title="Web, Mobile, AI, IoT and Embedded Development Services | Ramora"
+  description="Web development, mobile apps, AI integration and AI solutions, plus firmware, Bluetooth LE, IoT systems and hardware design. One engineering team in Rajkot, India."
 >
-  <PageHead
+  <PageHero
     label="Services"
-    title="Six disciplines, one conversation."
-    lede="A connected product fails where its layers meet: board and firmware, firmware and radio, radio and app, app and cloud. We work on every layer, so those meetings happen inside one team. Take all six, or only the one you are missing."
-  />
+    title="Software, AI and connected devices. One team."
+    lede="Standalone web platforms and mobile apps, AI built into real products, and the firmware, radios and boards behind connected devices. Take the whole stack, or only the part you are missing."
+    image={{ src: '/img/animated/programming-amico.webp', alt: 'Illustration of a developer writing code at a desk', fit: 'contain' }}
+    stats={[
+      { value: String(services.length), what: 'Services' },
+      { value: String(soft.length), what: 'Software' },
+      { value: String(dev.length), what: 'Device' },
+    ]}
+    tags={tags}
+  >
+    <a class="btn btn--signal btn--round" href="#catalogue">Explore services <span class="arrow" aria-hidden="true">↓</span></a>
+    <a class="btn btn--ghost btn--round" href="/contact/">Talk to an engineer</a>
+  </PageHero>
 
-  <section class="svc">
+  <!-- 1. The catalogue: image cards, filterable by side -->
+  <section class="sec cat" id="catalogue" data-scene>
     <div class="wrap">
-      <CapList />
+      <div class="cat__top">
+        <div class="sec__head">
+          <p class="eyebrow" data-in>What we build</p>
+          <h2 class="h2" data-in style="--d:1">Pick where you want to start.</h2>
+          <p data-in style="--d:2">Every service is delivered by the same team, so the app, the AI and the device were designed to meet.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Filter services" data-in style="--d:3">
+          <button type="button" data-f="all" aria-pressed="true">All <span>{services.length}</span></button>
+          <button type="button" data-f="software" aria-pressed="false">Software & AI <span>{soft.length}</span></button>
+          <button type="button" data-f="device" aria-pressed="false">Devices <span>{dev.length}</span></button>
+        </div>
+      </div>
+
+      <ul class="cat__grid" data-grid>
+        {
+          services.map((s, i) => (
+            <li data-side={s.side} data-in style={`--d:${(i % 3) + 1}`}>
+              <a class="card svc" href={`/services/${s.slug}/`}>
+                <div class="svc__img img-zoom">
+                  <img src={s.tile.src} alt={s.tile.alt} loading="lazy" decoding="async" />
+                  <span class="svc__side">{s.side === 'software' ? 'Software & AI' : 'Device'}</span>
+                </div>
+                <div class="svc__body">
+                  <svg class="svc__icon" viewBox="0 0 96 48" aria-hidden="true">
+                    <path d={s.icon} />
+                  </svg>
+                  <h3>{s.name}</h3>
+                  <p>{s.claim}</p>
+                  <div class="pills">
+                    {s.tags.slice(0, 4).map((t) => (
+                      <span class="pill">{t}</span>
+                    ))}
+                  </div>
+                  <span class="svc__go">
+                    Explore <span aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
+
+  <!-- 2. Industries: full-bleed photo tiles -->
+  <section class="sec sec--deep ind on-deep" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>Where it runs</p>
+        <h2 class="h2" data-in style="--d:1">Built for places that are hard on technology.</h2>
+        <p data-in style="--d:2">Our device work has gone underwater, onto fishing boats, into rail yards and out on race tracks. The software side follows it there.</p>
+      </div>
+      <ul class="ind__grid">
+        {
+          industries.map((i, k) => (
+            <li class={k === 0 ? 'is-big' : ''} data-in style={`--d:${k + 1}`}>
+              <a href={`/work/${i.id}/`} class="ind__tile">
+                <img src={i.img!.src} alt={i.img!.alt} loading="lazy" decoding="async" />
+                <span class="ind__shade" aria-hidden="true" />
+                <span class="ind__txt">
+                  <strong>{i.name}</strong>
+                  <span>{i.text}</span>
+                  <em>
+                    See the project <span aria-hidden="true">→</span>
+                  </em>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. Why one team: illustration with floating badges + checklist -->
+  <section class="sec why" data-scene>
+    <div class="wrap why__in">
+      <div class="why__art" data-in>
+        <div class="why__blob" aria-hidden="true"></div>
+        <img src="/img/animated/developer-activity-rafiki.webp" alt="Illustration of an engineer working between connected screens" loading="lazy" decoding="async" />
+        <span class="badge b1">Written scope</span>
+        <span class="badge b2">Weekly builds</span>
+        <span class="badge b3">You own the IP</span>
+      </div>
+      <div>
+        <div class="sec__head">
+          <p class="eyebrow" data-in>Why Ramora</p>
+          <h2 class="h2" data-in style="--d:1">One team from the first sketch to the store listing.</h2>
+        </div>
+        <ul class="chk why__list">
+          <li data-in style="--d:2"><b>No hand-offs between vendors.</b> The people who design the API also build the app that calls it, and the firmware it talks to.</li>
+          <li data-in style="--d:3"><b>A scope you can check us against.</b> Written requirements and fixed-price milestones before any build starts.</li>
+          <li data-in style="--d:4"><b>Something to try every week.</b> Builds land on TestFlight, a preview link or a device on your desk.</li>
+          <li data-in style="--d:5"><b>Everything handed over.</b> Source, designs, models and documentation, in your name.</li>
+        </ul>
+        <a class="btn btn--round why__btn" href="/how-we-work/" data-in style="--d:6">How a project runs <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Engagement models -->
+  <section class="sec sec--white mod" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>Ways to work together</p>
+        <h2 class="h2" data-in style="--d:1">Take as much of us as you need.</h2>
+      </div>
+      <ol class="mod__grid">
+        {
+          models.map((m, i) => (
+            <li data-in style={`--d:${i + 2}`}>
+              <a class="card mod__card" href={m.href}>
+                <span class="mod__n">{m.n}</span>
+                <h3>{m.name}</h3>
+                <p>{m.text}</p>
+                <span class="svc__go">
+                  Learn more <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5. Technology -->
+  <section class="sec tech" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>Technology</p>
+        <h2 class="h2" data-in style="--d:1">The tools we ship with.</h2>
+      </div>
+    </div>
+    <div data-in style="--d:2"><LogoMarquee /></div>
+  </section>
+
+  <CtaBand
+    title="Not sure which service you need?"
+    text="Tell us what you are building. An engineer, not a salesperson, will reply with the questions that matter."
+    image={{ src: '/img/animated/app-installation-cuate.webp', alt: 'Illustration of a person installing an app on a large phone' }}
+  />
 </Base>
 
+<script>
+  // Filter the catalogue by side. Without JS every card shows and the buttons stay hidden.
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-f]');
+  btns.forEach((b) =>
+    b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      grid?.querySelectorAll<HTMLElement>('[data-side]').forEach((li) => {
+        li.hidden = b.dataset.f !== 'all' && li.dataset.side !== b.dataset.f;
+      });
+    }),
+  );
+</script>
+
 <style>
+  /* catalogue */
+  .cat__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-5);
+    margin-bottom: var(--s-7);
+  }
+  .cat__top .sec__head {
+    margin-bottom: 0;
+  }
+  .seg {
+    display: none;
+    padding: 0.3rem;
+    border-radius: 99px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+  }
+  :global(.js) .seg {
+    display: inline-flex;
+  }
+  .seg button {
+    padding: 0.6rem 1.1rem;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 600;
+    font-size: var(--t-sm);
+    cursor: pointer;
+    transition:
+      background 250ms var(--ease),
+      color 250ms var(--ease);
+  }
+  .seg button span {
+    margin-left: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    opacity: 0.7;
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .cat__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .cat__grid li[hidden] {
+    display: none;
+  }
   .svc {
-    padding-bottom: var(--s-9);
+    height: 100%;
+    display: flex !important;
+    flex-direction: column;
+  }
+  .svc__img {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--paper-sunk);
+  }
+  .svc__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .svc__side {
+    position: absolute;
+    left: 0.9rem;
+    top: 0.9rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 99px;
+    background: rgb(0 1 31 / 0.78);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    backdrop-filter: blur(6px);
+  }
+  .svc__body {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    flex: 1;
+    align-content: start;
+    padding: var(--s-6) var(--s-5) var(--s-5);
+  }
+  .svc__icon {
+    position: absolute;
+    right: var(--s-5);
+    top: -1.75rem;
+    width: 4.5rem;
+    height: 3.5rem;
+    padding: 0.5rem;
+    border-radius: var(--r);
+    background: var(--deep);
+    fill: none;
+    stroke: var(--signal-bright);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    box-shadow: var(--shadow);
+    transition: transform 400ms var(--ease);
+  }
+  .svc:hover .svc__icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
+  .svc h3 {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .svc p {
+    color: var(--muted);
+  }
+  .svc__go {
+    margin-top: auto;
+    padding-top: var(--s-2);
+    color: var(--signal-text);
+    font-weight: 700;
+  }
+  .svc__go span {
+    display: inline-block;
+    transition: transform 300ms var(--ease);
+  }
+  a:hover .svc__go span {
+    transform: translateX(5px);
+  }
+
+  /* industries */
+  .ind__grid {
+    display: grid;
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .ind__tile {
+    position: relative;
+    display: block;
+    height: 100%;
+    min-height: 16rem;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    color: #fff;
+    text-decoration: none;
+  }
+  .ind__tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease);
+  }
+  .ind__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 1 31 / 0.92), rgb(0 1 31 / 0.35) 55%, rgb(0 1 31 / 0.1));
+  }
+  .ind__txt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    gap: 0.4rem;
+    padding: var(--s-5);
+  }
+  .ind__txt strong {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+    line-height: 1;
+  }
+  .ind__txt span {
+    color: #d9dcea;
+    font-size: var(--t-sm);
+  }
+  .ind__txt em {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--signal-bright);
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity 400ms var(--ease),
+      transform 400ms var(--ease);
+  }
+  .ind__tile:hover img,
+  .ind__tile:focus-visible img {
+    transform: scale(1.07);
+  }
+  .ind__tile:hover em,
+  .ind__tile:focus-visible em {
+    opacity: 1;
+    transform: none;
+  }
+  @media (min-width: 52rem) {
+    .ind__grid {
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 15rem;
+    }
+    .ind__grid .is-big {
+      grid-row: span 2;
+    }
+  }
+
+  /* why */
+  .why__in {
+    display: grid;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .why__art {
+    position: relative;
+    max-width: 32rem;
+    justify-self: center;
+  }
+  .why__blob {
+    position: absolute;
+    inset: 8% 4%;
+    border-radius: 46% 54% 58% 42% / 48% 42% 58% 52%;
+    background: linear-gradient(135deg, #fff, #dfe3f3);
+  }
+  .why__art img {
+    position: relative;
+    width: 100%;
+  }
+  .badge {
+    position: absolute;
+    padding: 0.55rem 0.95rem 0.55rem 2.1rem;
+    border-radius: 99px;
+    background: var(--white);
+    box-shadow: var(--shadow-up);
+    font-weight: 700;
+    font-size: var(--t-sm);
+  }
+  .badge::before {
+    content: '';
+    position: absolute;
+    left: 0.8rem;
+    top: 50%;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-top: -0.325rem;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 4px rgb(232 80 10 / 0.18);
+  }
+  .b1 { left: -4%; top: 12%; }
+  .b2 { right: -2%; top: 42%; }
+  .b3 { left: 8%; bottom: 6%; }
+  .why__list {
+    font-size: var(--t-md);
+  }
+  .why__list b {
+    display: block;
+  }
+  .why__btn {
+    margin-top: var(--s-6);
+  }
+  @media (min-width: 56rem) {
+    .why__in {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* models */
+  .mod__grid {
+    display: grid;
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .mod__card {
+    position: relative;
+    display: grid !important;
+    gap: var(--s-3);
+    height: 100%;
+    padding: var(--s-7) var(--s-6) var(--s-6);
+    border-top: 4px solid transparent;
+    transition:
+      transform 400ms var(--ease),
+      box-shadow 400ms var(--ease),
+      border-color 400ms var(--ease);
+  }
+  .mod__card:hover {
+    border-top-color: var(--signal);
+  }
+  .mod__n {
+    font-size: 3.5rem;
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--signal);
+  }
+  .mod__card h3 {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .mod__card p {
+    color: var(--muted);
+  }
+  @media (min-width: 52rem) {
+    .mod__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .badge {
+      animation: bob 5s ease-in-out infinite;
+    }
+    .b2 {
+      animation-delay: -1.6s;
+    }
+    .b3 {
+      animation-delay: -3.2s;
+    }
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(-8px);
+    }
   }
 </style>

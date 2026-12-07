@@ -1,9 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import Section from '../../components/Section.astro';
-import WorkRow from '../../components/WorkRow.astro';
+import PageHero from '../../components/PageHero.astro';
+import QuickEnquiry from '../../components/QuickEnquiry.astro';
+import CtaBand from '../../components/CtaBand.astro';
 import BatteryCalculator from '../../components/BatteryCalculator.astro';
 import { services } from '../../data/services';
 import { site } from '../../config/site';
@@ -13,7 +13,10 @@ export function getStaticPaths() {
 }
 
 const { service: s } = Astro.props;
-const related = (await getCollection('work')).filter((w) => s.related.includes(w.id));
+const work = await getCollection('work');
+const related = work.filter((w) => s.related.includes(w.id) || w.data.services?.includes(s.slug));
+const others = services.filter((o) => o.slug !== s.slug);
+const pad = (n: number) => String(n + 1).padStart(2, '0');
 
 const schema = [
   {
@@ -24,119 +27,790 @@ const schema = [
       { '@type': 'ListItem', position: 2, name: s.name, item: `${site.url}/services/${s.slug}/` },
     ],
   },
+  { '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.seoDescription, provider: { '@type': 'Organization', name: site.name } },
 ];
 ---
 
 <Base title={s.seoTitle} description={s.seoDescription} schema={schema}>
-  <PageHead label="Service" title={s.name} lede={s.claim} />
+  <PageHero
+    label={`${s.side === 'software' ? 'Software & AI' : 'Device engineering'} · Service`}
+    title={s.name}
+    lede={s.claim}
+    image={{ src: s.hero.src, alt: s.hero.alt, fit: 'contain' }}
+    tags={s.tags}
+  >
+    <a class="btn btn--signal btn--round" href="#enquire">Discuss your project <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="btn btn--ghost btn--round" href="#deliver">What you get</a>
+  </PageHero>
 
-  <Section n="01" label="Why it is hard">
-    <p class="intro">{s.intro}</p>
-    <ul class="problems">
+  <!-- 1. Overview beside a short enquiry form -->
+  <section class="sec ov" data-scene>
+    <div class="wrap ov__in">
+      <div>
+        <div class="sec__head">
+          <p class="eyebrow" data-in>Overview</p>
+          <h2 class="h2" data-in style="--d:1">{s.claim}</h2>
+          <p data-in style="--d:2">{s.intro}</p>
+        </div>
+        <ul class="chk ov__caps">
+          {
+            s.capabilities.map((c, i) => (
+              <li data-in style={`--d:${Math.min(i + 3, 9)}`}>{c}</li>
+            ))
+          }
+        </ul>
+        <div class="pills ov__tags" data-in style="--d:6">
+          <span class="ov__lbl">Shipped with</span>
+          {s.tags.map((t) => <span class="pill">{t}</span>)}
+        </div>
+      </div>
+      <div class="ov__form" id="enquire" data-in style="--d:2">
+        <QuickEnquiry topic={s.name} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Deliverables as tabs with a picture each -->
+  <section class="sec sec--white dl" id="deliver" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>What we deliver</p>
+        <h2 class="h2" data-in style="--d:1">What you get from us.</h2>
+      </div>
+      <div class="dl__ui" data-tabs data-in style="--d:2">
+        <div class="dl__list" role="tablist" aria-label="Deliverables">
+          {
+            s.deliverables.map((d, i) => (
+              <button type="button" role="tab" id={`dt-${i}`} aria-controls={`dp-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                <span class="dl__n">{pad(i)}</span>
+                <span class="dl__t">{d.title}</span>
+                <span class="dl__bar" aria-hidden="true" />
+              </button>
+            ))
+          }
+        </div>
+        <div class="dl__panels">
+          {
+            s.deliverables.map((d, i) => (
+              <div class="dl__panel" role="tabpanel" id={`dp-${i}`} aria-labelledby={`dt-${i}`} data-on={i === 0 ? '' : undefined}>
+                <div class="dl__img">
+                  <img src={d.image} alt={d.alt} loading="lazy" decoding="async" />
+                </div>
+                <div class="dl__txt">
+                  <span class="dl__n">{pad(i)}</span>
+                  <h3>{d.title}</h3>
+                  <p>{d.text}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. The hard parts -->
+  <section class="sec sec--deep on-deep hard" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>Why it is hard</p>
+        <h2 class="h2" data-in style="--d:1">The problems we plan for from day one.</h2>
+      </div>
+      <ul class="hard__grid">
+        {
+          s.problems.map((p, i) => (
+            <li class="hard__card" data-in style={`--d:${i + 2}`}>
+              <span class="hard__n">{pad(i)}</span>
+              <h3>{p.name}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    s.slug === 'bluetooth-le' && (
+      <section class="sec calc" data-scene>
+        <div class="wrap">
+          <div class="sec__head">
+            <p class="eyebrow" data-in>Try it</p>
+            <h2 class="h2" data-in style="--d:1">How long will your battery last?</h2>
+          </div>
+          <div class="card calc__card" data-in style="--d:2">
+            <BatteryCalculator />
+          </div>
+          <p class="calc__more">
+            The arithmetic behind it is in <a href="/blog/ble-sensor-battery-life/">Estimating battery life for a Bluetooth LE sensor</a>.
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 4. Why choose us -->
+  <section class="sec why" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>Why Ramora</p>
+        <h2 class="h2" data-in style="--d:1">Why teams pick us for {s.name}.</h2>
+      </div>
+      <ul class="why__grid">
+        {
+          s.why.map((w, i) => (
+            <li class="card card--lift why__card" data-in style={`--d:${i + 2}`}>
+              <span class="why__ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Process: a rail that fills as it comes into view -->
+  <section class="sec sec--white pr" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>How we work</p>
+        <h2 class="h2" data-in style="--d:1">From brief to launch.</h2>
+      </div>
+      <ol class="pr__rail" style={`--n:${s.process.length}`}>
+        {
+          s.process.map((p, i) => (
+            <li style={`--i:${i}`}>
+              <span class="pr__dot">{pad(i)}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. Stack, grouped -->
+  <section class="sec st" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>Technology</p>
+        <h2 class="h2" data-in style="--d:1">The stack behind it.</h2>
+      </div>
+      <ul class="st__grid">
+        {
+          s.stack.map((g, i) => (
+            <li class="card st__card" data-in style={`--d:${i + 2}`}>
+              <h3>{g.group}</h3>
+              <div class="pills">
+                {g.items.map((t) => (
+                  <span class="pill">{t}</span>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Related case studies -->
+  {
+    related.length > 0 && (
+      <section class="sec sec--deep on-deep rel" data-scene>
+        <div class="wrap">
+          <div class="sec__head">
+            <p class="eyebrow" data-in>Case studies</p>
+            <h2 class="h2" data-in style="--d:1">Where we have done this before.</h2>
+          </div>
+          <ul class="rel__grid">
+            {related.slice(0, 3).map((w, i) => (
+              <li data-in style={`--d:${i + 2}`}>
+                <a class="rel__card" href={`/work/${w.id}/`}>
+                  <div class="rel__img img-zoom">
+                    {w.data.image ? <img src={w.data.image.src} alt={w.data.image.alt} loading="lazy" decoding="async" /> : <span class="rel__ph" aria-hidden="true">{w.data.title.slice(0, 1)}</span>}
+                    <span class="rel__sector">{w.data.sector}</span>
+                  </div>
+                  <h3>{w.data.title}</h3>
+                  <p>{w.data.line}</p>
+                  <span class="rel__go">
+                    Read the case study <span aria-hidden="true">→</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 8. Other services, as a swipeable row -->
+  <section class="sec more" data-scene>
+    <div class="wrap">
+      <div class="more__head">
+        <div class="sec__head">
+          <p class="eyebrow" data-in>Also from the same team</p>
+          <h2 class="h2" data-in style="--d:1">Other services.</h2>
+        </div>
+        <a class="more__all" href="/services/">All services <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <ul class="more__row">
       {
-        s.problems.map((p) => (
+        others.map((o) => (
           <li>
-            <h3>{p.name}</h3>
-            <p>{p.text}</p>
+            <a class="card more__card" href={`/services/${o.slug}/`}>
+              <div class="more__img img-zoom">
+                <img src={o.tile.src} alt="" loading="lazy" decoding="async" />
+              </div>
+              <span class="more__side">{o.side === 'software' ? 'Software & AI' : 'Device'}</span>
+              <h3>{o.name}</h3>
+            </a>
           </li>
         ))
       }
     </ul>
-  </Section>
+  </section>
 
-  {
-    s.slug === 'bluetooth-le' && (
-      <Section n="02" label="Try it" title="How long will your battery last?">
-        <BatteryCalculator />
-        <p class="calc-more">
-          The arithmetic behind it is in <a href="/blog/ble-sensor-battery-life/">Estimating battery life for a Bluetooth LE sensor</a>.
-        </p>
-      </Section>
-    )
-  }
-
-  <Section n={s.slug === 'bluetooth-le' ? '03' : '02'} label="What we do" title="What we take on.">
-    <div class="does">
-      <ul class="does__list">
-        {s.capabilities.map((c) => <li>{c}</li>)}
-      </ul>
-      <div>
-        <p class="label">Shipped with</p>
-        <ul class="tags">
-          {s.tags.map((t) => <li class="tag">{t}</li>)}
-        </ul>
-      </div>
-    </div>
-  </Section>
-
-  {
-    related.length > 0 && (
-      <Section n={s.slug === 'bluetooth-le' ? '04' : '03'} label="Related work" title="Projects that used it." tone="deep">
-        <ul class="rel">
-          {related.map((entry) => <WorkRow entry={entry} />)}
-        </ul>
-      </Section>
-    )
-  }
+  <CtaBand
+    title={`Talk to us about ${s.name}.`}
+    text="Send us the rough idea. We will come back with questions, a first plan and an honest view of what it takes."
+    image={s.side === 'software'
+      ? { src: '/img/animated/chat-bot-amico.webp', alt: 'Illustration of a person chatting with a friendly assistant' }
+      : { src: '/img/animated/firmware-pana.webp', alt: 'Illustration of an engineer updating device firmware' }}
+  />
 </Base>
 
+<script>
+  // Accessible tabs: click, arrow keys, Home/End. Without JS every panel is shown.
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      panels.forEach((p, k) => p.toggleAttribute('data-on', k === i));
+      if (focus) tabs[i].focus();
+    };
+    root.classList.add('is-tabs');
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const k = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        show((k + n) % n, true);
+      });
+    });
+  });
+</script>
+
 <style>
-  .intro {
-    max-width: 30em;
-    font-size: var(--t-lg);
-    line-height: 1.3;
-    font-weight: 500;
-    font-stretch: 92%;
-    text-wrap: pretty;
-  }
-  .problems {
+  /* overview */
+  .ov__in {
     display: grid;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .ov__caps {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: var(--s-4) var(--s-6);
+    font-weight: 500;
+  }
+  .ov__tags {
+    align-items: center;
     margin-top: var(--s-7);
-    border-top: 1px solid var(--ink);
   }
-  .problems li {
-    display: grid;
-    gap: var(--s-2);
-    padding: var(--s-5) 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .problems h3 {
-    font-size: var(--t-md);
-    font-stretch: 84%;
-  }
-  .problems p {
+  .ov__lbl {
+    margin-right: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--muted);
-    max-width: 38em;
-  }
-  .calc-more {
-    margin-top: var(--s-5);
-  }
-  .does {
-    display: grid;
-    gap: var(--s-7);
-  }
-  .does__list {
-    border-top: 1px solid var(--ink);
-  }
-  .does__list li {
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--rule);
-    font-weight: 500;
-  }
-  .does .label {
-    margin-bottom: var(--s-3);
-  }
-  .rel {
-    border-top: 1px solid var(--on-deep);
   }
   @media (min-width: 60rem) {
-    .problems li {
-      grid-template-columns: 14rem minmax(0, 1fr);
-      gap: var(--s-6);
-    }
-    .does {
+    .ov__in {
       grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-      gap: var(--s-9);
     }
+    .ov__form {
+      position: sticky;
+      top: calc(var(--hdr, 4rem) + 1.5rem);
+    }
+  }
+
+  /* deliverables tabs */
+  .dl__ui {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .dl__list {
+    display: none;
+  }
+  .dl__panels {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .dl__panel {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: var(--paper);
+  }
+  .dl__img {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .dl__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .dl__txt {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-6);
+  }
+  .dl__n {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    color: var(--signal-text);
+  }
+  .dl__txt h3 {
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 1;
+  }
+  .dl__txt p {
+    color: var(--muted);
+    font-size: var(--t-md);
+  }
+  .is-tabs .dl__list {
+    display: grid;
+    align-content: start;
+    gap: var(--s-2);
+  }
+  .is-tabs .dl__panels {
+    display: grid;
+  }
+  .is-tabs .dl__panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity 400ms var(--ease),
+      transform 500ms var(--ease),
+      visibility 0s 400ms;
+  }
+  .is-tabs .dl__panel[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .dl__list button {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    overflow: hidden;
+    padding: var(--s-4) var(--s-5);
+    border: 0;
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--t-md);
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background 300ms var(--ease),
+      color 300ms var(--ease);
+  }
+  .dl__list button:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .dl__list button[aria-selected='true'] {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .dl__list button[aria-selected='true'] .dl__n {
+    color: var(--signal-bright);
+  }
+  .dl__bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 0;
+    background: var(--signal-bright);
+  }
+  .dl__list button[aria-selected='true'] .dl__bar {
+    width: 100%;
+    transition: width 600ms var(--ease);
+  }
+  @media (min-width: 56rem) {
+    .is-tabs.dl__ui {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+      align-items: start;
+    }
+    .dl__panel {
+      grid-template-columns: 1.3fr 1fr;
+      align-items: center;
+    }
+    .dl__img {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 22rem;
+    }
+  }
+
+  /* hard parts */
+  .hard__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .hard__card {
+    position: relative;
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    overflow: hidden;
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background: var(--deep-raised);
+    box-shadow: inset 0 0 0 1px var(--deep-rule);
+    transition:
+      box-shadow 400ms var(--ease),
+      transform 400ms var(--ease);
+  }
+  .hard__card::after {
+    content: '';
+    position: absolute;
+    right: -30%;
+    top: -60%;
+    width: 80%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 106 31 / 0.22), transparent 65%);
+    opacity: 0;
+    transition: opacity 500ms var(--ease);
+  }
+  .hard__card:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 0 0 1px rgb(255 106 31 / 0.5);
+  }
+  .hard__card:hover::after {
+    opacity: 1;
+  }
+  .hard__n {
+    font-size: 2.75rem;
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--signal-bright);
+  }
+  .hard__card h3 {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .hard__card p {
+    color: var(--on-deep-muted);
+  }
+
+  /* calculator */
+  .calc__card {
+    padding: var(--s-6);
+  }
+  .calc__more {
+    margin-top: var(--s-4);
+    color: var(--muted);
+  }
+
+  /* why */
+  .why__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .why__card {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding: var(--s-6);
+  }
+  .why__ic {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--signal-bright), var(--signal));
+    box-shadow: 0 8px 20px -8px rgb(232 80 10 / 0.6);
+  }
+  .why__ic svg {
+    width: 1.4rem;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .why__card h3 {
+    font-size: var(--t-md);
+    font-weight: 800;
+  }
+  .why__card p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+
+  /* process rail */
+  .pr__rail {
+    position: relative;
+    display: grid;
+    gap: var(--s-6);
+    padding: 0 0 0 3.5rem;
+    list-style: none;
+  }
+  .pr__rail::before,
+  .pr__rail::after {
+    content: '';
+    position: absolute;
+    left: 1.4rem;
+    top: 1.4rem;
+    bottom: 1.4rem;
+    width: 2px;
+    background: var(--rule);
+  }
+  .pr__rail::after {
+    background: var(--signal);
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 1600ms var(--ease) 200ms;
+  }
+  .pr.is-in .pr__rail::after {
+    transform: none;
+  }
+  .pr__rail li {
+    position: relative;
+  }
+  .pr__dot {
+    position: absolute;
+    left: -3.5rem;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow:
+      inset 0 0 0 2px var(--rule),
+      var(--shadow);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    transition:
+      background 400ms var(--ease),
+      color 400ms var(--ease),
+      box-shadow 400ms var(--ease);
+    transition-delay: calc(var(--i) * 250ms + 300ms);
+  }
+  .pr.is-in .pr__dot {
+    background: var(--signal);
+    color: #fff;
+    box-shadow: 0 0 0 6px rgb(232 80 10 / 0.15);
+  }
+  .pr__rail h3 {
+    margin-bottom: var(--s-2);
+    font-size: var(--t-md);
+    font-weight: 800;
+  }
+  .pr__rail p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+  @media (min-width: 60rem) {
+    .pr__rail {
+      grid-template-columns: repeat(var(--n), 1fr);
+      padding: 4rem 0 0;
+    }
+    .pr__rail::before,
+    .pr__rail::after {
+      left: 1.4rem;
+      right: 1.4rem;
+      top: 1.4rem;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+    .pr__rail::after {
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    .pr__dot {
+      left: 0;
+      top: -4rem;
+    }
+  }
+
+  /* stack */
+  .st__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .st__card {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    padding: var(--s-5);
+  }
+  .st__card h3 {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+  }
+
+  /* related */
+  .rel__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .rel__card {
+    display: grid;
+    gap: var(--s-3);
+    color: var(--on-deep);
+    text-decoration: none;
+  }
+  .rel__img {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--r-lg);
+    background: var(--deep-raised);
+  }
+  .rel__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rel__ph {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-size: 5rem;
+    font-weight: 800;
+    color: var(--deep-rule);
+  }
+  .rel__sector {
+    position: absolute;
+    left: 0.9rem;
+    top: 0.9rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--deep);
+    font-size: var(--t-xs);
+    font-weight: 700;
+  }
+  .rel__card h3 {
+    margin-top: var(--s-2);
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .rel__card p {
+    color: var(--on-deep-muted);
+  }
+  .rel__go {
+    color: var(--signal-bright);
+    font-weight: 700;
+  }
+
+  /* other services row */
+  .more__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+  .more__all {
+    margin-bottom: var(--s-8);
+    font-weight: 700;
+    color: var(--signal-text);
+  }
+  .more__row {
+    display: flex;
+    gap: var(--s-4);
+    overflow-x: auto;
+    padding: 0.5rem max(var(--gutter), calc((100vw - var(--w-page)) / 2 + var(--gutter))) 1.5rem;
+    margin: 0;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(var(--gutter), calc((100vw - var(--w-page)) / 2 + var(--gutter)));
+    scrollbar-width: thin;
+  }
+  .more__row li {
+    flex: 0 0 min(17rem, 75vw);
+    scroll-snap-align: start;
+  }
+  .more__card {
+    height: 100%;
+    padding-bottom: var(--s-5);
+  }
+  .more__img {
+    aspect-ratio: 4 / 3;
+    background: #fff;
+  }
+  .more__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6%;
+  }
+  .more__side {
+    display: block;
+    padding: var(--s-4) var(--s-5) 0;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .more__card h3 {
+    padding: var(--s-1) var(--s-5) 0;
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
   }
 </style>

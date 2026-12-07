@@ -1,0 +1,108 @@
+---
+// A short enquiry card (name, email, message). Like the contact page, it opens the
+// visitor's email app with the message filled in; nothing is stored on this site.
+// shortcut: mailto only, swap for the server form handler once it exists (docs/plan/03).
+import { site } from '../config/site';
+interface Props {
+  topic: string;
+  title?: string;
+}
+const { topic, title = 'Tell us about your project' } = Astro.props;
+const id = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<form class="qe card" data-qe data-topic={topic} data-to={site.email} aria-labelledby={`qe-${id}`}>
+  <p class="qe__eyebrow">
+    <span class="qe__live" aria-hidden="true"></span> Goes straight to an engineer, not a sales team
+  </p>
+  <h3 id={`qe-${id}`}>{title}</h3>
+  <label>
+    <span>Your name</span>
+    <input name="name" autocomplete="name" required />
+  </label>
+  <label>
+    <span>Work email</span>
+    <input name="email" type="email" autocomplete="email" required />
+  </label>
+  <label>
+    <span>What are you building?</span>
+    <textarea name="message" rows="4" required></textarea>
+  </label>
+  <button class="btn btn--signal btn--round" type="submit">Write the email <span class="arrow" aria-hidden="true">→</span></button>
+  <p class="qe__note">Opens your email app with the message ready. Or write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-qe]').forEach((form) =>
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const f = new FormData(form);
+      const subject = `${form.dataset.topic} enquiry from ${f.get('name')}`;
+      const body = `${f.get('message')}\n\n${f.get('name')}\n${f.get('email')}`;
+      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }),
+  );
+</script>
+
+<style>
+  .qe {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-6);
+    border-top: 4px solid var(--signal);
+  }
+  .qe__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: var(--t-xs);
+    font-weight: 600;
+  }
+  .qe__live {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #22a356;
+    box-shadow: 0 0 0 4px rgb(34 163 86 / 0.18);
+  }
+  .qe h3 {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+    line-height: 1.05;
+  }
+  .qe label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+  .qe input,
+  .qe textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-weight: 400;
+    transition:
+      border-color 200ms,
+      box-shadow 200ms;
+  }
+  .qe input:focus,
+  .qe textarea:focus {
+    outline: none;
+    border-color: var(--signal);
+    box-shadow: 0 0 0 4px rgb(232 80 10 / 0.15);
+  }
+  .qe textarea {
+    resize: vertical;
+  }
+  .qe__note {
+    color: var(--muted);
+    font-size: var(--t-xs);
+  }
+</style>

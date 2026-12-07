@@ -6,7 +6,8 @@ interface Props {
   label: string;
   title: string;
   lede?: string;
-  image?: { src: string; alt: string; caption?: string };
+  /** fit 'contain' = a transparent illustration, shown on a light panel. */
+  image?: { src: string; alt: string; caption?: string; fit?: 'cover' | 'contain' };
   stats?: { value: string; what: string }[];
   tags?: string[];
 }
@@ -45,7 +46,7 @@ const hasArt = Boolean(image) || Astro.slots.has('art');
           <span class="c c2" aria-hidden="true" />
           <span class="c c3" aria-hidden="true" />
           <span class="c c4" aria-hidden="true" />
-          <div class="hero2__view">
+          <div class={`hero2__view ${image?.fit === "contain" ? "is-ill" : ""}`}>
             {image ? <img src={image.src} alt={image.alt} loading="eager" decoding="async" /> : <slot name="art" />}
             <span class="hero2__scan" aria-hidden="true" />
           </div>
@@ -205,6 +206,13 @@ const hasArt = Boolean(image) || Astro.slots.has('art');
     height: 100%;
     object-fit: cover;
   }
+  .hero2__view.is-ill {
+    background: radial-gradient(circle at 50% 55%, #fff 0 45%, #e9ecf6 75%);
+  }
+  .hero2__view.is-ill > :global(img) {
+    object-fit: contain;
+    padding: 6%;
+  }
   .hero2__scan {
     position: absolute;
     left: 0;
@@ -266,7 +274,14 @@ const hasArt = Boolean(image) || Astro.slots.has('art');
     .hero2__dot {
       animation: ping 2s ease-out infinite;
     }
-    .hero2__scan {
+    .hero2__view.is-ill {
+    background: radial-gradient(circle at 50% 55%, #fff 0 45%, #e9ecf6 75%);
+  }
+  .hero2__view.is-ill > :global(img) {
+    object-fit: contain;
+    padding: 6%;
+  }
+  .hero2__scan {
       animation: scan 4.5s ease-in-out infinite 1.2s;
     }
     .ticker__run {

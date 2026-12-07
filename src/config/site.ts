@@ -16,7 +16,9 @@ export const site = {
     country: 'India',
   },
   geo: '22.30°N 70.80°E',
-} as const;
+  // Real profile URLs only. The footer shows this row once the list has entries.
+  social: [] as { label: string; href: string }[],
+};
 
 export const nav = [
   { href: '/work/', label: 'Work' },

@@ -1,63 +1,98 @@
 ---
 import { nav, site } from '../config/site';
 import { services } from '../data/services';
+import Logo from './Logo.astro';
+import Fish from './Fish.astro';
 const year = new Date().getFullYear();
-const soft = services.filter((s) => s.side === 'software');
+const ai = services.filter((s) => s.slug.startsWith('ai-'));
+const soft = services.filter((s) => s.side === 'software' && !ai.includes(s));
 const hard = services.filter((s) => s.side === 'device');
+const cols = [
+  { name: 'Software', links: soft.map((s) => ({ href: `/services/${s.slug}/`, label: s.name })) },
+  { name: 'AI', links: ai.map((s) => ({ href: `/services/${s.slug}/`, label: s.name })) },
+  { name: 'Hardware', links: hard.map((s) => ({ href: `/services/${s.slug}/`, label: s.name })) },
+  { name: 'Company', links: [...nav, { href: '/contact/', label: 'Contact' }] },
+];
 ---
 
-<footer class="ftr on-deep">
+<footer class="ftr on-deep" data-scene>
   <div class="wrap">
     <div class="ftr__top">
       <p class="ftr__line">Talk to us before the specification is fixed.</p>
       <a class="btn" href="/contact/">Start a project <span class="arrow" aria-hidden="true">→</span></a>
     </div>
 
-    <div class="ftr__grid">
-      <div>
-        <p class="label">Company</p>
-        <p>{site.legalName}</p>
-        <p class="ftr__muted">
-          {site.address.line1}<br />
-          {site.address.city}, {site.address.region} {site.address.postcode}<br />
-          {site.address.country}
+    <div class="ftr__main">
+      <div class="ftr__brand">
+        <a class="ftr__logo" href="/" aria-label={`${site.name} home`}><Logo /></a>
+        <p class="ftr__say">Software, AI and hardware engineering, built by one team in {site.address.city}, {site.address.country}.</p>
+        <p class="ftr__reach">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
         </p>
+        <p class="ftr__muted">
+          {site.address.line1}, {site.address.city},<br />
+          {site.address.region} {site.address.postcode}, {site.address.country}
+        </p>
+        {
+          site.social.length > 0 && (
+            <ul class="ftr__social">
+              {site.social.map((s) => (
+                <li>
+                  <a href={s.href} rel="noopener me">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
       </div>
-      <div>
-        <p class="label">Contact</p>
-        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
-        <p><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></p>
-      </div>
-      <div>
-        <p class="label">Site</p>
-        <ul>
-          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-          <li><a href="/contact/">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="label">Software</p>
-        <ul>
-          {soft.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}
-        </ul>
-      </div>
-      <div>
-        <p class="label">Device</p>
-        <ul>
-          {hard.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}
-        </ul>
-      </div>
+      {
+        cols.map((c) => (
+          <nav class="ftr__col" aria-label={`${c.name} links`}>
+            <p class="ftr__h">{c.name}</p>
+            <ul>
+              {c.links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
     </div>
+  </div>
 
+  <!-- The name as the backdrop: outlined, lit orange near the pointer, with the logo's fish crossing it -->
+  <div class="ftr__mark" aria-hidden="true" data-mark>
+    <span class="ftr__word">Ramora</span>
+    <span class="ftr__word ftr__word--lit">Ramora</span>
+    <span class="ftr__fish"><Fish /></span>
+  </div>
+
+  <div class="wrap">
     <div class="ftr__base">
       <span class="label">© {year} {site.legalName}</span>
-      <span class="label">{site.geo}</span>
+      <span class="label ftr__geo">{site.geo}</span>
+      <a class="label ftr__up" href="#">Back to top ↑</a>
     </div>
   </div>
 </footer>
 
+<script>
+  const mark = document.querySelector<HTMLElement>('[data-mark]');
+  mark?.addEventListener('pointermove', (e) => {
+    const r = mark.getBoundingClientRect();
+    mark.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    mark.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+</script>
+
 <style>
   .ftr {
+    overflow: hidden;
     background: var(--deep);
     color: var(--on-deep);
     padding-block: var(--s-9) var(--s-5);
@@ -68,6 +103,7 @@ const hard = services.filter((s) => s.side === 'device');
     align-items: end;
     justify-content: space-between;
     gap: var(--s-6);
+    margin-bottom: var(--s-8);
     padding-bottom: var(--s-8);
     border-bottom: 1px solid var(--deep-rule);
   }
@@ -80,43 +116,184 @@ const hard = services.filter((s) => s.side === 'device');
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
-  .ftr__grid {
+
+  .ftr__main {
     display: grid;
-    grid-template-columns: 1.4fr 1.2fr 1fr 1fr;
-    gap: var(--s-6);
-    padding-block: var(--s-7);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-7) var(--s-6);
     font-size: var(--t-sm);
   }
-  .ftr__grid .label {
-    margin-bottom: var(--s-3);
+  .ftr__brand {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+    max-width: 24rem;
   }
-  .ftr__grid p + p {
-    margin-top: var(--s-2);
+  .ftr__logo {
+    display: block;
+    width: 9.5rem;
+    color: var(--on-deep);
   }
-  .ftr__grid li + li {
-    margin-top: 0.35rem;
+  .ftr__logo :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .ftr__say {
+    font-size: var(--t-md);
+    font-weight: 600;
+    font-stretch: 85%;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .ftr__reach {
+    display: grid;
+    justify-items: start;
+    font-size: var(--t-base);
   }
   .ftr__muted {
     color: var(--on-deep-muted);
   }
-  .ftr a:not(.btn) {
-    color: var(--on-deep);
+  .ftr__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .ftr__h {
+    margin-bottom: var(--s-4);
+    font-size: var(--t-base);
+    font-weight: 800;
+    font-stretch: 78%;
+    letter-spacing: 0.01em;
+  }
+  .ftr__col ul {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0;
+    list-style: none;
+  }
+  /* 24px tall at least, so each link is a comfortable tap target */
+  .ftr__col a,
+  .ftr__reach a,
+  .ftr__social a {
+    display: inline-block;
+    padding-block: 0.3rem;
+  }
+  .ftr__col a {
+    color: var(--on-deep-muted);
+  }
+  .ftr a:not(.btn):not(.ftr__logo) {
     text-decoration: none;
-    border-bottom: 1px solid transparent;
+    background: linear-gradient(var(--signal-bright), var(--signal-bright)) 0 100% / 0 1px no-repeat;
+    transition:
+      color 200ms var(--ease),
+      background-size 300ms var(--ease);
   }
-  .ftr a:not(.btn):hover {
-    border-bottom-color: var(--signal-bright);
+  .ftr__reach a,
+  .ftr__social a {
+    color: var(--on-deep);
   }
+  .ftr a:not(.btn):not(.ftr__logo):hover {
+    color: var(--on-deep);
+    background-size: 100% 1px;
+  }
+
+  /* the wordmark backdrop */
+  .ftr__mark {
+    position: relative;
+    container-type: inline-size;
+    width: min(100% - 2 * var(--gutter), var(--w-page));
+    margin: var(--s-7) auto 0;
+    line-height: 0.74;
+    user-select: none;
+  }
+  .ftr__word {
+    display: block;
+    font-size: 33cqw;
+    font-weight: 800;
+    font-stretch: 70%;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--on-deep-muted) 45%, var(--deep));
+    padding-bottom: 0.08em;
+  }
+  .ftr__word--lit {
+    position: absolute;
+    inset: 0;
+    -webkit-text-stroke: 1.5px var(--signal-bright);
+    -webkit-mask-image: radial-gradient(circle 9rem at var(--mx, -99rem) var(--my, 0), #000, transparent);
+    mask-image: radial-gradient(circle 9rem at var(--mx, -99rem) var(--my, 0), #000, transparent);
+  }
+  .ftr__fish {
+    position: absolute;
+    left: 0;
+    top: 8%;
+    width: 16cqw;
+    color: var(--signal-bright);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ftr__fish :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  :global(.js) .ftr.is-in .ftr__fish,
+  :global(html:not(.js)) .ftr__fish {
+    opacity: 1;
+    translate: 78cqw 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ftr__fish {
+      transition:
+        translate 2600ms var(--ease) 200ms,
+        opacity 600ms linear 200ms;
+    }
+    :global(.js) .ftr.is-in .ftr__fish :global(svg) {
+      animation: ftr-bob 6s ease-in-out 2800ms infinite;
+    }
+  }
+  @keyframes ftr-bob {
+    50% {
+      transform: translate(-1.2cqw, 0.6cqw) rotate(-1.5deg);
+    }
+  }
+
   .ftr__base {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--s-4);
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-5);
     padding-top: var(--s-4);
     border-top: 1px solid var(--deep-rule);
   }
-  @media (max-width: 52rem) {
-    .ftr__grid {
-      grid-template-columns: 1fr 1fr;
+  .ftr__base .ftr__up {
+    padding-block: 0.4rem;
+    color: var(--on-deep);
+  }
+
+  @media (min-width: 40rem) {
+    .ftr__main {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .ftr__main {
+      grid-template-columns: minmax(0, 2.1fr) repeat(4, minmax(0, 1fr));
+    }
+    .ftr__brand {
+      grid-column: auto;
+    }
+  }
+  @media (max-width: 40rem) {
+    .ftr__geo {
+      display: none;
     }
   }
 </style>

@@ -6,6 +6,39 @@ order: 4
 environment: "On vessels"
 parts: ["UHF RFID readers", "Raspberry Pi (industrial)"]
 stack: ["Web portal"]
+group: "marine"
+glance: "A rugged UHF RFID system that checks fishing gear on and off the vessel and keeps a cloud inventory in sync."
+service: "RFID systems"
+services:
+  - "iot-systems"
+  - "web-dashboards"
+image:
+  src: "/img/fishermen-gear.webp"
+  alt: "A fishing harbour with crates of gear and a tracking dashboard overlaid"
+challenge: "A fleet manages hundreds of nets and traps across vessels. Gear lost at sea is expensive to replace and keeps catching fish as ghost gear. Paper records cannot keep up with what goes out and what comes back."
+solution:
+  intro: "An RFID accountability platform that tags gear, scans it automatically as it leaves and returns, and reconciles the difference."
+  points:
+    - "UHF RFID tags on nets, traps and other gear."
+    - "Gantry-mounted scanners for automatic check-in and check-out."
+    - "Cloud inventory sync for live reconciliation."
+    - "Fleet-wide view for regulatory and sustainability goals."
+features:
+  - "UHF RFID integration"
+  - "Automated scanning"
+  - "Cloud inventory sync"
+phases:
+  - phase: "Pilot on 3 vessels"
+    duration: "6 weeks"
+  - phase: "Rollout and training"
+    duration: "4 weeks"
+outcomes:
+  - "Fewer lost items"
+  - "Automated reconciliation"
+  - "Lower gear replacement costs"
+why:
+  - "Practical field deployment experience"
+  - "Systems integration"
 # To confirm with the team, then fill in. Leave out anything not confirmed.
 # status: shipped | trial | prototype
 # scope: "What Ramora built"

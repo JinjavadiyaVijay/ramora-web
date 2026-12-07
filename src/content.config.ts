@@ -22,6 +22,20 @@ const work = defineCollection({
     team: z.string().optional(),
     owned: z.array(z.enum(['sensor', 'firmware', 'radio', 'app', 'cloud'])).optional(),
     results: z.array(z.object({ value: z.string(), what: z.string(), how: z.string().optional() })).default([]),
+    // Case-study page blocks (from the old site's project pages). Each block hides when empty.
+    group: z.enum(['marine', 'tracking', 'safety', 'sport']).optional(), // filter on /work/
+    glance: z.string().optional(), // one-paragraph summary under the title
+    service: z.string().optional(), // the kind of work, e.g. "IoT and cloud"
+    services: z.array(z.string()).default([]), // slugs of /services/ pages used
+    image: z.object({ src: z.string(), alt: z.string() }).optional(),
+    gallery: z.array(z.object({ src: z.string(), alt: z.string(), caption: z.string().optional() })).default([]),
+    challenge: z.string().optional(),
+    solution: z.object({ intro: z.string(), points: z.array(z.string()).default([]) }).optional(),
+    features: z.array(z.string()).default([]),
+    approach: z.string().optional(),
+    phases: z.array(z.object({ phase: z.string(), duration: z.string().optional() })).default([]),
+    outcomes: z.array(z.string()).default([]),
+    why: z.array(z.string()).default([]),
   }),
 });
 

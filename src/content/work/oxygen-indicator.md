@@ -6,6 +6,35 @@ order: 2
 environment: "Underwater"
 parts: ["Fibre-optic display", "Custom PCB"]
 stack: ["Embedded C"]
+group: "marine"
+glance: "A heads-up light clipped to the mask that shows a rebreather diver their oxygen state as a colour."
+service: "Embedded safety"
+services:
+  - "firmware"
+  - "hardware-design"
+challenge: "A rebreather diver has to know their oxygen partial pressure at every moment, often in the dark and with both hands busy. Checking a wrist console means looking away from the task. The signal has to be instant, readable in low visibility, and add no bulk."
+solution:
+  intro: "A heads-up indicator that shows oxygen partial pressure as colour-coded light at the edge of the mask, so the diver never has to look down."
+  points:
+    - "Fibre-optic light pipe with colour-coded PO2 alerts."
+    - "Readable without checking a wrist console."
+    - "Fail-safe firmware and redundant power design."
+    - "Tuned for visibility in low-light water."
+features:
+  - "Heads-up display"
+  - "Colour-coded alerts"
+  - "Fibre-optic light pipe"
+phases:
+  - phase: "Concept and mechanical"
+    duration: "6 weeks"
+  - phase: "Prototype and testing"
+    duration: "8 weeks"
+outcomes:
+  - "Faster reaction to oxygen changes"
+  - "Readable in dark conditions"
+why:
+  - "Safety-first firmware development"
+  - "High-reliability hardware design"
 # To confirm with the team, then fill in. Leave out anything not confirmed.
 # status: shipped | trial | prototype
 # scope: "What Ramora built"

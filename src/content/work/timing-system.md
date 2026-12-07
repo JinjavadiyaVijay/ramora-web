@@ -6,6 +6,39 @@ order: 9
 environment: "Outdoor events"
 parts: ["Bluetooth LE timing gates"]
 stack: ["Mobile app"]
+group: "sport"
+glance: "Portable timing gates that timestamp riders and send results to a phone over Bluetooth, with no fixed infrastructure."
+service: "Mobile and Bluetooth LE"
+services:
+  - "bluetooth-le"
+  - "mobile-apps"
+  - "hardware-design"
+image:
+  src: "/img/mtb-timing.webp"
+  alt: "A timing box on a tree beside a forest trail as a mountain biker passes"
+challenge: "Accurate race timing normally needs expensive fixed equipment. Clubs and event organisers want professional timing they can carry to a trail, set up quickly and run from a phone."
+solution:
+  intro: "A portable wireless timing system: infrared beam gates that timestamp each rider and sync with a mobile app over Bluetooth LE."
+  points:
+    - "IR beam gates with millisecond timestamps."
+    - "Bluetooth LE sync between gates and the app."
+    - "Instant leaderboard and CSV export."
+    - "Portable hardware for quick setup."
+features:
+  - "Millisecond precision"
+  - "Wireless gate connection"
+  - "CSV result export"
+phases:
+  - phase: "Prototype gates"
+    duration: "5 weeks"
+  - phase: "App integration"
+    duration: "4 weeks"
+outcomes:
+  - "Affordable pro-grade timing"
+  - "Easy to transport and set up"
+why:
+  - "Embedded and mobile experience in one team"
+  - "Development centred on field trials"
 # To confirm with the team, then fill in. Leave out anything not confirmed.
 # status: shipped | trial | prototype
 # scope: "What Ramora built"

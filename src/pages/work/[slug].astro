@@ -219,6 +219,7 @@ const schema = [
                 <li style={`--from:${b.from}%;--size:${b.size}%;--i:${i}`}>
                   <span class="gt__name">
                     <b>{pad(i)}</b> {b.phase}
+                    {b.duration && <small class="gt__dur"> · {b.duration}</small>}
                   </span>
                   <span class="gt__track">
                     <span class="gt__bar">{b.duration}</span>
@@ -719,7 +720,19 @@ const schema = [
   :global(.js) .gt:not(.is-in) .gt__bar {
     transform: scaleX(0);
   }
+  .gt__dur {
+    color: var(--on-deep-muted);
+    font-weight: 400;
+  }
+  @media (max-width: 55.99rem) {
+    .gt__bar {
+      font-size: 0;
+    }
+  }
   @media (min-width: 56rem) {
+    .gt__dur {
+      display: none;
+    }
     .gt__chart li {
       grid-template-columns: 16rem 1fr;
       align-items: center;

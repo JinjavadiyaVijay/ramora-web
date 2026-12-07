@@ -136,30 +136,34 @@ ol {
   color: var(--muted);
 }
 
-/* ---------- buttons ---------- */
+/* ---------- buttons ----------
+   One primary: orange with navy text (5.5:1). One secondary: .btn--ghost.
+   .btn--ink is for the rare orange background, where the primary would vanish. */
 .btn {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
   min-height: 3rem;
   padding: 0.7rem 1.35rem;
-  border: 1px solid var(--ink);
-  border-radius: 1px;
-  background: var(--ink);
-  color: var(--paper);
+  border: 1px solid var(--signal);
+  border-radius: var(--r);
+  background: var(--signal);
+  color: var(--deep);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   font-size: var(--t-sm);
   letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
     color 180ms var(--ease);
 }
 .btn:hover {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--deep);
+  border-color: var(--deep);
+  color: var(--on-deep);
 }
 .btn .arrow {
   transition: transform 200ms var(--ease);
@@ -177,14 +181,20 @@ ol {
   color: var(--paper);
   border-color: var(--ink);
 }
-.on-deep .btn {
-  background: var(--on-deep);
-  color: var(--deep);
-  border-color: var(--on-deep);
-}
-.on-deep .btn:hover {
-  background: transparent;
+.btn--ink {
+  background: var(--deep);
+  border-color: var(--deep);
   color: var(--on-deep);
+}
+.btn--ink:hover {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--deep);
+}
+.on-deep .btn:not(.btn--ghost):hover {
+  background: var(--on-deep);
+  border-color: var(--on-deep);
+  color: var(--deep);
 }
 
 /* ---------- tags ---------- */
@@ -200,7 +210,7 @@ ol {
   line-height: 1;
   padding: 0.45em 0.6em;
   border: 1px solid var(--rule);
-  border-radius: 1px;
+  border-radius: var(--r);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -414,15 +424,8 @@ ol {
 }
 
 /* ---------------------------------------------------------------------------
-   Service UI kit, for inner pages: friendlier surfaces than the datasheet look.
+   Shared section kit: section rhythm, headings, cards, tags and check lists.
    --------------------------------------------------------------------------- */
-:root {
-  --r: 14px;
-  --r-lg: 22px;
-  --white: #fbfcfb;
-  --shadow: 0 1px 2px rgb(0 1 31 / 0.06), 0 14px 34px -18px rgb(0 1 31 / 0.22);
-  --shadow-up: 0 2px 4px rgb(0 1 31 / 0.06), 0 28px 50px -22px rgb(0 1 31 / 0.34);
-}
 .sec {
   padding-block: clamp(4rem, 3rem + 4vw, 7rem);
 }
@@ -464,15 +467,13 @@ ol {
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   justify-self: start;
-  padding: 0.35rem 0.8rem;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--signal) 12%, transparent);
   color: var(--signal-text);
   font-family: var(--font-mono);
   font-size: var(--t-xs);
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .sec__head--center .eyebrow {
@@ -480,14 +481,12 @@ ol {
 }
 .eyebrow::before {
   content: '';
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: currentColor;
+  width: 1.75rem;
+  height: 2px;
+  background: var(--signal);
 }
 .on-deep .eyebrow,
 .sec--deep .eyebrow {
-  background: rgb(255 106 31 / 0.14);
   color: var(--signal-bright);
 }
 .card {
@@ -511,19 +510,19 @@ a.card:hover,
 }
 .pill {
   display: inline-block;
-  padding: 0.3rem 0.75rem;
-  border-radius: 99px;
-  background: var(--paper-sunk);
+  padding: 0.4em 0.65em;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
   color: var(--ink);
+  font-family: var(--font-mono);
   font-size: var(--t-xs);
-  font-weight: 600;
-  line-height: 1.4;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 .on-deep .pill,
 .sec--deep .pill {
-  background: var(--deep-raised);
+  border-color: var(--deep-rule);
   color: var(--on-deep);
-  box-shadow: inset 0 0 0 1px var(--deep-rule);
 }
 .pills {
   display: flex;
@@ -552,19 +551,6 @@ a.card:hover,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / 70% no-repeat;
 }
-.btn--round {
-  border-radius: 99px;
-}
-.btn--signal {
-  background: var(--signal);
-  border-color: var(--signal);
-  color: #fff;
-}
-.btn--signal:hover {
-  background: #c94306;
-  border-color: #c94306;
-  color: #fff;
-}
 .img-zoom {
   overflow: hidden;
 }
@@ -584,4 +570,14 @@ body:has(.contact-sec) .ftr__top {
 /* an author display rule must never un-hide a [hidden] element */
 [hidden] {
   display: none !important;
+}
+
+/* Old-site illustrations came in four colour schemes (yellow, blue, green, purple).
+   One treatment makes them a set: tonal navy-grey, with the page supplying the orange.
+   shortcut: matched by file path, give the images a class if more folders are added. */
+img[src*='/img/animated/'],
+img[src*='/img/hero-'],
+img[src*='/img/idea'],
+img[src*='-overview-'] {
+  filter: grayscale(1) contrast(1.08);
 }

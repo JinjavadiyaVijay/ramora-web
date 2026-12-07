@@ -39,8 +39,8 @@ const schema = [
     image={{ src: s.hero.src, alt: s.hero.alt, fit: 'contain' }}
     tags={s.tags}
   >
-    <a class="btn btn--signal btn--round" href="#enquire">Discuss your project <span class="arrow" aria-hidden="true">→</span></a>
-    <a class="btn btn--ghost btn--round" href="#deliver">What you get</a>
+    <a class="btn" href="#enquire">Discuss your project <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="btn btn--ghost" href="#deliver">What you get</a>
   </PageHero>
 
   <!-- 1. Overview beside a short enquiry form -->
@@ -736,7 +736,7 @@ const schema = [
     left: 0.9rem;
     top: 0.9rem;
     padding: 0.3rem 0.75rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: rgb(255 255 255 / 0.92);
     color: var(--deep);
     font-size: var(--t-xs);

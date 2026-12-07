@@ -15,6 +15,13 @@
   --on-deep: #eceFec;
   --on-deep-muted: #9da1bd;
   --signal-bright: #ff6a1f;
+  --white: #fbfcfb; /* card surface on paper */
+
+  /* shape and elevation: small radii, a hairline instead of a soft shadow */
+  --r: 4px;
+  --r-lg: 8px;
+  --shadow: 0 0 0 1px var(--rule);
+  --shadow-up: 0 0 0 1px var(--ink), 0 22px 40px -26px rgb(0 1 31 / 0.45);
 
   /* type */
   --font-sans: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

@@ -18,8 +18,8 @@ const { title, text, image, cta = { label: 'Start a project', href: '/contact/' 
         <h2 class="h2">{title}</h2>
         {text && <p class="ctab__p">{text}</p>}
         <div class="ctab__btns">
-          <a class="btn btn--signal btn--round" href={cta.href}>{cta.label} <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost btn--round" href="/work/">See our work</a>
+          <a class="btn" href={cta.href}>{cta.label} <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost" href="/work/">See our work</a>
         </div>
       </div>
       {image && <img class="ctab__img" src={image.src} alt={image.alt} loading="lazy" decoding="async" />}

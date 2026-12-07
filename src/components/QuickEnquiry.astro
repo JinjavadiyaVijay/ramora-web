@@ -28,7 +28,7 @@ const id = topic.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     <span>What are you building?</span>
     <textarea name="message" rows="4" required></textarea>
   </label>
-  <button class="btn btn--signal btn--round" type="submit">Write the email <span class="arrow" aria-hidden="true">→</span></button>
+  <button class="btn" type="submit">Write the email <span class="arrow" aria-hidden="true">→</span></button>
   <p class="qe__note">Opens your email app with the message ready. Or write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
 </form>
 

@@ -63,8 +63,8 @@ const floats = groups.slice(0, 4).map((g) => ({ name: g.roles[0].name, short: g.
           stand-up.
         </p>
         <div class="hh__btns" data-in style="--d:3">
-          <a class="btn btn--signal btn--round" href="#team">Build your team <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost btn--round hh__ghost" href="#roles">See the roles</a>
+          <a class="btn" href="#team">Build your team <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost hh__ghost" href="#roles">See the roles</a>
         </div>
         <ul class="chk hh__chk" data-in style="--d:4">
           <li>NDA before you share details</li>
@@ -319,7 +319,7 @@ const floats = groups.slice(0, 4).map((g) => ({ name: g.roles[0].name, short: g.
     align-items: center;
     gap: 0.6rem;
     padding: 0.5rem 0.9rem 0.5rem 0.5rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: var(--white);
     box-shadow: var(--shadow-up);
     font-size: var(--t-sm);
@@ -338,7 +338,7 @@ const floats = groups.slice(0, 4).map((g) => ({ name: g.roles[0].name, short: g.
   }
   .hh__chip i {
     padding: 0.15rem 0.5rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: rgb(34 163 86 / 0.12);
     color: #1d7f45;
     font-size: 0.7rem;
@@ -564,7 +564,7 @@ const floats = groups.slice(0, 4).map((g) => ({ name: g.roles[0].name, short: g.
   .mdl__meter i {
     width: 2rem;
     height: 0.45rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: var(--rule);
   }
   .mdl__meter i.on {

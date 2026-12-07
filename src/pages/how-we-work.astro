@@ -79,8 +79,8 @@ const own = [
     lede="Handing a product to an outside team is a risk. This page is how we reduce it: what happens at each step, what you see while we work, and what you own at the end."
     tags={steps.map((s) => s.name)}
   >
-    <a class="btn btn--signal btn--round" href="#steps">See the steps <span class="arrow" aria-hidden="true">↓</span></a>
-    <a class="btn btn--ghost btn--round" href="/contact/">Start a project</a>
+    <a class="btn" href="#steps">See the steps <span class="arrow" aria-hidden="true">↓</span></a>
+    <a class="btn btn--ghost" href="/contact/">Start a project</a>
     <div slot="art" class="mt">
       <div class="mt__bar"><i></i><i></i><i></i><span>milestones · example-project</span></div>
       <ol class="mt__list">
@@ -282,7 +282,7 @@ const own = [
   .mt__track {
     height: 0.5rem;
     overflow: hidden;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: var(--deep-rule);
   }
   .mt__fill {

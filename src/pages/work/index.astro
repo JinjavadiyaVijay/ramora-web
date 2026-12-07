@@ -34,8 +34,8 @@ const stories = work.filter((w) => w.data.challenge && w.data.solution && w.data
     ]}
     tags={sectors}
   >
-    <a class="btn btn--signal btn--round" href="#all">Browse projects <span class="arrow" aria-hidden="true">↓</span></a>
-    <a class="btn btn--ghost btn--round" href="/contact/">Start yours</a>
+    <a class="btn" href="#all">Browse projects <span class="arrow" aria-hidden="true">↓</span></a>
+    <a class="btn btn--ghost" href="/contact/">Start yours</a>
   </PageHero>
 
   <!-- 1. Challenges we solved: numbered chips on the left, story card on the right -->
@@ -142,9 +142,9 @@ const stories = work.filter((w) => w.data.challenge && w.data.solution && w.data
           <p data-in style="--d:2">The same team builds web platforms, mobile apps and AI features that stand on their own. If your project has no hardware at all, we still want to hear about it.</p>
         </div>
         <div class="beyond__btns" data-in style="--d:3">
-          <a class="btn btn--signal btn--round" href="/services/web-dashboards/">Web development</a>
-          <a class="btn btn--ghost btn--round" href="/services/mobile-apps/">Mobile apps</a>
-          <a class="btn btn--ghost btn--round" href="/services/ai-integration/">AI integration</a>
+          <a class="btn" href="/services/web-dashboards/">Web development</a>
+          <a class="btn btn--ghost" href="/services/mobile-apps/">Mobile apps</a>
+          <a class="btn btn--ghost" href="/services/ai-integration/">AI integration</a>
         </div>
       </div>
       <div class="beyond__art" data-in style="--d:2">
@@ -231,7 +231,7 @@ const stories = work.filter((w) => w.data.challenge && w.data.solution && w.data
     left: 1rem;
     top: 1rem;
     padding: 0.35rem 0.8rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: rgb(255 255 255 / 0.92);
     color: var(--deep);
     font-size: var(--t-xs);
@@ -305,7 +305,7 @@ const stories = work.filter((w) => w.data.challenge && w.data.solution && w.data
   .sol__chip {
     flex: none;
     padding: 0.45rem 0.9rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     box-shadow: inset 0 0 0 1px var(--rule);
     background: var(--white);
     font-size: var(--t-sm);
@@ -367,7 +367,7 @@ const stories = work.filter((w) => w.data.challenge && w.data.solution && w.data
   .chips button {
     padding: 0.55rem 1.1rem;
     border: 0;
-    border-radius: 99px;
+    border-radius: var(--r);
     box-shadow: inset 0 0 0 1px var(--rule);
     background: var(--white);
     font: inherit;
@@ -463,7 +463,7 @@ const stories = work.filter((w) => w.data.challenge && w.data.solution && w.data
     left: 0.9rem;
     top: 0.9rem;
     padding: 0.3rem 0.75rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: rgb(255 255 255 / 0.92);
     color: var(--deep);
     font-size: var(--t-xs);

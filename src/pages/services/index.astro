@@ -45,8 +45,8 @@ const models = [
     ]}
     tags={tags}
   >
-    <a class="btn btn--signal btn--round" href="#catalogue">Explore services <span class="arrow" aria-hidden="true">↓</span></a>
-    <a class="btn btn--ghost btn--round" href="/contact/">Talk to an engineer</a>
+    <a class="btn" href="#catalogue">Explore services <span class="arrow" aria-hidden="true">↓</span></a>
+    <a class="btn btn--ghost" href="/contact/">Talk to an engineer</a>
   </PageHero>
 
   <!-- 1. The catalogue: image cards, filterable by side -->
@@ -148,7 +148,7 @@ const models = [
           <li data-in style="--d:4"><b>Something to try every week.</b> Builds land on TestFlight, a preview link or a device on your desk.</li>
           <li data-in style="--d:5"><b>Everything handed over.</b> Source, designs, models and documentation, in your name.</li>
         </ul>
-        <a class="btn btn--round why__btn" href="/how-we-work/" data-in style="--d:6">How a project runs <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn why__btn" href="/how-we-work/" data-in style="--d:6">How a project runs <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -227,7 +227,7 @@ const models = [
   .seg {
     display: none;
     padding: 0.3rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: var(--white);
     box-shadow: var(--shadow);
   }
@@ -237,7 +237,7 @@ const models = [
   .seg button {
     padding: 0.6rem 1.1rem;
     border: 0;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: none;
     color: var(--muted);
     font: inherit;
@@ -288,7 +288,7 @@ const models = [
     left: 0.9rem;
     top: 0.9rem;
     padding: 0.3rem 0.7rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: rgb(0 1 31 / 0.78);
     color: #fff;
     font-family: var(--font-mono);
@@ -449,7 +449,7 @@ const models = [
   .badge {
     position: absolute;
     padding: 0.55rem 0.95rem 0.55rem 2.1rem;
-    border-radius: 99px;
+    border-radius: var(--r);
     background: var(--white);
     box-shadow: var(--shadow-up);
     font-weight: 700;

@@ -125,33 +125,28 @@ const floats = groups.slice(0, 4).map((g) => ({ name: g.roles[0].name, short: g.
     </div>
   </section>
 
-  <!-- Why hire from us: office photo beside the reasons -->
+  <!-- Why hire from us: the claim on the left stays put while the six reasons scroll past -->
   <section class="sec sec--deep on-deep why" data-scene>
     <div class="wrap why__in">
-      <figure class="why__photo" data-in>
-        <img src="/img/why-withus.webp" alt="An office with engineers at their desks in evening light" loading="lazy" decoding="async" />
-        <figcaption>
-          <b>One studio</b>
-          Embedded, mobile, web and AI engineers in the same room in Rajkot, India.
-        </figcaption>
-      </figure>
-      <div>
+      <div class="why__lead">
         <div class="sec__head">
           <p class="eyebrow" data-in>Why hire from Ramora</p>
           <h2 class="h2" data-in style="--d:1">What you get that a job board will not give you.</h2>
+          <p data-in style="--d:2">Software, AI and hardware engineers who already work together, in one studio in Rajkot, India.</p>
         </div>
-        <ul class="why__grid">
-          {
-            why.map((w, i) => (
-              <li data-in style={`--d:${i + 2}`}>
-                <span class="why__n">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{w.t}</h3>
-                <p>{w.d}</p>
-              </li>
-            ))
-          }
-        </ul>
+        <a class="btn" href="#team" data-in style="--d:3">Build your team <span class="arrow" aria-hidden="true">↓</span></a>
       </div>
+      <ol class="why__grid">
+        {
+          why.map((w, i) => (
+            <li data-in style={`--d:${i + 2}`}>
+              <span class="why__n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{w.t}</h3>
+              <p>{w.d}</p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
@@ -478,68 +473,55 @@ const floats = groups.slice(0, 4).map((g) => ({ name: g.roles[0].name, short: g.
   /* why */
   .why__in {
     display: grid;
-    gap: var(--s-8);
-    align-items: center;
+    gap: var(--s-7);
+    align-items: start;
   }
-  .why__photo {
-    position: relative;
-    margin: 0;
-    overflow: hidden;
-    border-radius: var(--r-lg);
-  }
-  .why__photo img {
-    width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-  }
-  .why__photo figcaption {
-    position: absolute;
-    left: 1rem;
-    right: 1rem;
-    bottom: 1rem;
+  .why__lead {
     display: grid;
-    gap: 0.25rem;
-    padding: var(--s-4) var(--s-5);
-    border-radius: var(--r);
-    background: rgb(0 1 31 / 0.7);
-    backdrop-filter: blur(10px);
-    color: var(--on-deep-muted);
-    font-size: var(--t-sm);
+    gap: var(--s-6);
+    justify-items: start;
   }
-  .why__photo b {
-    color: var(--signal-bright);
-    font-size: var(--t-md);
+  .why__lead .sec__head {
+    margin-bottom: 0;
   }
   .why__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: var(--s-5) var(--s-6);
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--deep-rule);
   }
   .why__grid li {
     display: grid;
-    gap: var(--s-2);
-    padding-top: var(--s-4);
-    border-top: 1px solid var(--deep-rule);
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--s-2) var(--s-3);
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--deep-rule);
   }
   .why__n {
+    grid-row: span 2;
+    padding-top: 0.3rem;
     font-family: var(--font-mono);
-    font-size: var(--t-xs);
+    font-size: var(--t-sm);
     color: var(--signal-bright);
   }
   .why__grid h3 {
-    font-size: var(--t-md);
+    font-size: var(--t-lg);
     font-weight: 800;
+    font-stretch: 76%;
+    line-height: 1.05;
   }
   .why__grid p {
+    max-width: 34em;
     color: var(--on-deep-muted);
-    font-size: var(--t-sm);
   }
   @media (min-width: 60rem) {
     .why__in {
-      grid-template-columns: 0.8fr 1.4fr;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: var(--s-9);
+    }
+    .why__lead {
+      position: sticky;
+      top: calc(var(--hdr) + var(--s-7));
     }
   }
 

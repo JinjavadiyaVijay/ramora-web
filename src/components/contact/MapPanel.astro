@@ -1,0 +1,208 @@
+---
+// "Visit us": a drawn map of the office location. The real Google map (the embed from the
+// old site) loads only when someone asks for it, because it is heavy and sets cookies.
+import { site } from '../../config/site';
+const embed =
+  'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3691.0075325238645!2d70.7648505750698!3d22.315554879675638!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3959c99f081a8c53%3A0xc38e1d3882cdeb5!2sRamora%20Technologies%20Pvt%20Ltd!5e0!3m2!1sen!2sin!4v1766424093990!5m2!1sen!2sin';
+const open = 'https://www.google.com/maps/search/?api=1&query=Ramora+Technologies+Pvt+Ltd+Rajkot';
+---
+
+<section class="mp on-deep" id="visit" data-scene aria-labelledby="mp-title">
+  <div class="wrap mp__in">
+    <div class="mp__txt">
+      <p class="label" data-in>Visit us</p>
+      <h2 id="mp-title" data-in style="--d:1">{site.address.line1}</h2>
+      <address data-in style="--d:2">
+        {site.address.city}, {site.address.region} {site.address.postcode}<br />
+        {site.address.country}
+      </address>
+      <p class="mp__geo mono" data-in style="--d:3">22.3156°N · 70.7649°E</p>
+      <div class="mp__cta" data-in style="--d:4">
+        <a class="btn" href={open} target="_blank" rel="noopener">Directions in Google Maps <span class="arrow" aria-hidden="true">↗</span></a>
+        <button class="btn btn--ghost" type="button" data-map-load data-src={embed} hidden>Load the interactive map</button>
+      </div>
+      <p class="mp__note" data-map-note hidden>The interactive map is served by Google and may set cookies.</p>
+    </div>
+
+    <div class="mp__map" data-in style="--d:2" data-map-frame>
+      <svg viewBox="0 0 600 450" role="img" aria-label="Drawn map marking the Ramora office in Rajkot">
+        <defs>
+          <pattern id="mp-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.2" fill="#23274f"></circle>
+          </pattern>
+        </defs>
+        <rect width="600" height="450" fill="#0a0c33"></rect>
+        <rect width="600" height="450" fill="url(#mp-dots)"></rect>
+        <g class="mp__roads" fill="none" stroke="#2c3168" stroke-linecap="round">
+          <path d="M-20 300 C 120 280, 220 240, 320 228 S 520 200, 640 150" stroke-width="10"></path>
+          <path d="M150 -20 C 170 120, 250 180, 300 228 S 360 380, 380 480" stroke-width="7"></path>
+          <path d="M-20 120 C 100 140, 200 110, 300 100 S 480 90, 640 60" stroke-width="4"></path>
+          <path d="M440 -20 C 430 100, 420 200, 470 300 S 560 420, 600 470" stroke-width="4"></path>
+          <path d="M-20 400 C 150 380, 300 400, 640 360" stroke-width="3"></path>
+        </g>
+        <g stroke="#ff6a1f" stroke-opacity="0.35" stroke-dasharray="4 6">
+          <line x1="300" y1="0" x2="300" y2="450"></line>
+          <line x1="0" y1="228" x2="600" y2="228"></line>
+        </g>
+        <g class="mp__rings" fill="none" stroke="#ff6a1f">
+          <circle cx="300" cy="228" r="30"></circle>
+          <circle cx="300" cy="228" r="30"></circle>
+          <circle cx="300" cy="228" r="30"></circle>
+        </g>
+        <g class="mp__pin">
+          <path d="M300 228 c-14 -18 -22 -30 -22 -42 a22 22 0 0 1 44 0 c0 12 -8 24 -22 42z" fill="#ff6a1f"></path>
+          <circle cx="300" cy="186" r="8" fill="#00011f"></circle>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#9da1bd" letter-spacing="1">
+          <text x="318" y="250">RAMORA · THE SPIRE 2, 8F</text>
+          <text x="16" y="28">RAJKOT, GUJARAT</text>
+          <text x="16" y="434">N 22.3156</text>
+          <text x="500" y="434">E 70.7649</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-map-load]');
+  const frame = document.querySelector<HTMLElement>('[data-map-frame]');
+  const note = document.querySelector<HTMLElement>('[data-map-note]');
+  if (btn && frame) {
+    btn.hidden = false;
+    if (note) note.hidden = false;
+    btn.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = btn.dataset.src!;
+      f.title = 'Google map of the Ramora Technologies office';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.allowFullscreen = true;
+      frame.replaceChildren(f);
+      frame.classList.add('is-live');
+      btn.remove();
+      note?.remove();
+      f.focus();
+    });
+  }
+</script>
+
+<style>
+  .mp {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--s-9);
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .mp__in {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  .mp h2 {
+    margin-top: var(--s-3);
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.95;
+  }
+  address {
+    margin-top: var(--s-4);
+    font-style: normal;
+    font-size: var(--t-md);
+    color: var(--on-deep-muted);
+  }
+  .mp__geo {
+    margin-top: var(--s-4);
+    color: var(--signal-bright);
+  }
+  .mp__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .mp__note {
+    margin-top: var(--s-3);
+    font-size: var(--t-sm);
+    color: var(--on-deep-muted);
+  }
+  .mp__map {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--deep-rule);
+    border-radius: 10px;
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
+  }
+  .mp__map svg,
+  .mp__map :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .mp__rings circle {
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mp__rings circle {
+      animation: ring 3.6s ease-out infinite;
+    }
+    .mp__rings circle:nth-child(2) {
+      animation-delay: 1.2s;
+    }
+    .mp__rings circle:nth-child(3) {
+      animation-delay: 2.4s;
+    }
+    :global(.js) .mp__pin {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: drop 900ms var(--ease) both paused;
+    }
+    .is-in .mp__pin {
+      animation-play-state: running;
+    }
+    :global(.js) .mp__roads path {
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      transition: stroke-dashoffset 2.2s var(--ease);
+    }
+    .is-in .mp__roads path {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ring {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.4);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(4);
+    }
+  }
+  @keyframes drop {
+    from {
+      transform: translateY(-60px);
+      opacity: 0;
+    }
+    60% {
+      transform: translateY(4px);
+      opacity: 1;
+    }
+    to {
+      transform: none;
+    }
+  }
+  @media (min-width: 60rem) {
+    .mp__in {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--s-9);
+    }
+  }
+</style>

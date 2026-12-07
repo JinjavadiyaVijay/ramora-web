@@ -1,0 +1,190 @@
+---
+// Questions and answers carried over from the old site's FAQ, lightly edited.
+// Native <details>, so it opens with the keyboard and works without JS.
+import { site } from '../../config/site';
+const faqs = [
+  {
+    q: 'What do you build?',
+    a: 'Connected devices end to end: embedded firmware, Bluetooth LE, IoT systems and hardware. We also build independent software: mobile apps, web and SaaS products, and AI features inside them.',
+  },
+  { q: 'Do you work with startups, or only big companies?', a: 'Both. We help with early prototypes and MVPs as well as larger production deployments.' },
+  { q: 'How much does a project cost?', a: 'It depends on scope and complexity. Projects typically start from ₹50K for an MVP and scale from there. After a first call we send a milestone-based estimate.' },
+  { q: 'Can you help with hardware and manufacturing?', a: 'Yes. PCB design, BOM and component selection, and help finding a manufacturing partner on request.' },
+  { q: 'Do you sign an NDA before starting?', a: 'Yes, and before you share any details if you want. Client confidentiality and IP ownership come first.' },
+  {
+    q: 'Who owns the source code, hardware design and IP?',
+    a: 'You do. Source code, firmware, PCB design files and documentation are fully transferred to you once the project is complete.',
+  },
+  {
+    q: 'Can you take a product from concept to production?',
+    a: 'Yes: feasibility, hardware, embedded firmware, the mobile app, cloud integration, prototyping, testing and field deployment.',
+  },
+  {
+    q: 'How do you estimate timeline and cost?',
+    a: 'Once we understand the requirements, we prepare a milestone-based plan with scope, timeline and a cost breakdown. You pay per milestone and can track progress throughout.',
+  },
+  { q: 'Do you offer long-term support and upgrades?', a: 'Yes: post-launch support, firmware updates, performance work, cloud scaling, and maintenance contracts where the project needs one.' },
+  {
+    q: 'How do you report progress during development?',
+    a: 'Weekly update calls, milestone reports and a shared project board (Jira, Notion or Trello). You see real progress: commits and builds, not just status reports.',
+  },
+];
+---
+
+<section class="faq" data-scene aria-labelledby="faq-title">
+  <div class="wrap faq__in">
+    <div class="faq__head">
+      <p class="eyebrow" data-in>FAQ</p>
+      <h2 id="faq-title" data-in style="--d:1">Questions we hear before the first call.</h2>
+      <p class="faq__ask" data-in style="--d:2">
+        Not here? Ask us directly at <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+    <div class="faq__list">
+      {
+        faqs.map((f, i) => (
+          <details class="faq__item" data-in style={`--d:${Math.min(i, 6)}`} name="faq">
+            <summary>
+              <span class="faq__n" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="faq__q">{f.q}</span>
+              <span class="faq__icon" aria-hidden="true" />
+            </summary>
+            <div class="faq__a">
+              <p>{f.a}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-block: var(--s-9);
+  }
+  .faq__in {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .faq__head h2 {
+    margin-top: var(--s-3);
+    max-width: 11em;
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.95;
+  }
+  .faq__ask {
+    margin-top: var(--s-5);
+    color: var(--muted);
+  }
+  .faq__list {
+    border-top: 1px solid var(--ink);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--rule);
+    transition: background-color 250ms var(--ease);
+  }
+  .faq__item[open] {
+    background: color-mix(in srgb, var(--paper-sunk) 70%, transparent);
+  }
+  summary {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2rem;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-5) var(--s-3) var(--s-5) 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__n {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    color: var(--muted);
+    text-align: right;
+  }
+  .faq__q {
+    font-size: var(--t-md);
+    font-weight: 700;
+    font-stretch: 82%;
+    line-height: 1.2;
+  }
+  summary:hover .faq__q {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .faq__icon {
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    transition: background-color 250ms var(--ease), border-color 250ms var(--ease), transform 350ms var(--ease);
+  }
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.75rem;
+    height: 2px;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+  }
+  .faq__icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+    transition: transform 350ms var(--ease);
+  }
+  [open] .faq__icon {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    transform: rotate(180deg);
+  }
+  [open] .faq__icon::after {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  .faq__a {
+    padding: 0 3.5rem var(--s-5) calc(2.5rem + var(--s-3));
+    color: var(--muted);
+    max-width: 44em;
+  }
+  /* smooth open where the browser supports animating to auto height */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) {
+      .faq__item {
+        interpolate-size: allow-keywords;
+      }
+      .faq__item::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 400ms var(--ease),
+          content-visibility 400ms allow-discrete;
+      }
+      .faq__item[open]::details-content {
+        height: auto;
+      }
+    }
+  }
+  @media (min-width: 60rem) {
+    .faq__in {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--s-9);
+      align-items: start;
+    }
+    .faq__head {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+</style>

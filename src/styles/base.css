@@ -576,6 +576,7 @@ a:hover .img-zoom img {
   transform: scale(1.06);
 }
 /* pages that end with their own CtaBand drop the footer's one-line call to action */
-body:has(.ctab) .ftr__top {
+body:has(.ctab) .ftr__top,
+body:has(.contact-sec) .ftr__top {
   display: none;
 }

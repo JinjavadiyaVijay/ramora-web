@@ -1,0 +1,150 @@
+---
+// What happens after you send: four stops on a line that draws itself when the section
+// arrives. Steps 3 and 4 come from the old site's FAQ (milestone plan, weekly updates).
+const steps = [
+  { t: 'We read it and reply', d: 'We read every message and reply, usually with a few questions about the product.', tbc: 'Reply time: confirm' },
+  { t: 'A first call', d: 'A conversation to understand the product, the constraints and what done looks like. NDA first if you want one.' },
+  { t: 'A milestone plan', d: 'Scope, timeline and cost, broken into milestones. You pay per milestone, so you always know where the money goes.' },
+  { t: 'We build, you watch', d: 'Weekly updates, shared boards and real builds you can test. You see progress, not reports about progress.' },
+];
+---
+
+<section class="ns" data-scene aria-labelledby="ns-title">
+  <div class="wrap">
+    <div class="ns__head">
+      <p class="label" data-in>After you press send</p>
+      <h2 id="ns-title" data-in style="--d:1">What happens next.</h2>
+    </div>
+    <ol class="ns__line">
+      {
+        steps.map((s, i) => (
+          <li class="ns__step" data-in style={`--d:${i + 2}`}>
+            <span class="ns__dot" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+            {s.tbc && <span class="tbc">{s.tbc}</span>}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .ns {
+    padding-block: var(--s-9);
+    background: var(--paper-sunk);
+    border-block: 1px solid var(--rule);
+  }
+  .ns__head h2 {
+    margin-top: var(--s-3);
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.95;
+  }
+  .ns__line {
+    position: relative;
+    display: grid;
+    gap: var(--s-6);
+    margin-top: var(--s-7);
+    padding-left: 3.75rem;
+  }
+  /* the rail, and its orange fill that runs when the scene arrives */
+  .ns__line::before,
+  .ns__line::after {
+    content: '';
+    position: absolute;
+    left: 1.35rem;
+    top: 1.4rem;
+    bottom: 1.4rem;
+    width: 2px;
+    background: var(--rule);
+  }
+  .ns__line::after {
+    background: var(--signal);
+    transform-origin: top;
+    transform: scaleY(var(--fill, 1));
+  }
+  .ns__step {
+    position: relative;
+  }
+  .ns__dot {
+    position: absolute;
+    left: -3.75rem;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    transition: background-color 400ms var(--ease), color 400ms var(--ease);
+  }
+  .is-in .ns__dot {
+    background: var(--ink);
+    color: var(--paper);
+    transition-delay: calc(var(--d, 0) * 180ms);
+  }
+  .ns__step h3 {
+    padding-top: 0.55rem;
+    font-size: var(--t-md);
+    font-weight: 800;
+    font-stretch: 78%;
+  }
+  .ns__step p {
+    margin-top: var(--s-2);
+    max-width: 24em;
+    color: var(--muted);
+  }
+  .ns__step .tbc {
+    display: inline-block;
+    margin-top: var(--s-3);
+  }
+
+  @media (min-width: 60rem) {
+    .ns__line {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-6);
+      padding-left: 0;
+      padding-top: 4.25rem;
+    }
+    .ns__line::before,
+    .ns__line::after {
+      left: 1.4rem;
+      right: 1.4rem;
+      top: 1.35rem;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+    .ns__line::after {
+      transform-origin: left;
+      transform: scaleX(var(--fill, 1));
+    }
+    .ns__dot {
+      left: 0;
+      top: -4.25rem;
+    }
+    .ns__step h3 {
+      padding-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .ns__line::after {
+      --fill: 0;
+      transition: transform 1600ms var(--ease) 300ms;
+    }
+    :global(.js) .is-in .ns__line::after {
+      --fill: 1;
+    }
+  }
+</style>

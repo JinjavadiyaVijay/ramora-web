@@ -212,6 +212,7 @@ const hasArt = Boolean(image) || Astro.slots.has('art');
   .hero2__view.is-ill > :global(img) {
     object-fit: contain;
     padding: 6%;
+    mix-blend-mode: multiply; /* old-site art with a white box blends into the panel */
   }
   .hero2__scan {
     position: absolute;
@@ -274,14 +275,7 @@ const hasArt = Boolean(image) || Astro.slots.has('art');
     .hero2__dot {
       animation: ping 2s ease-out infinite;
     }
-    .hero2__view.is-ill {
-    background: radial-gradient(circle at 50% 55%, #fff 0 45%, #e9ecf6 75%);
-  }
-  .hero2__view.is-ill > :global(img) {
-    object-fit: contain;
-    padding: 6%;
-  }
-  .hero2__scan {
+    .hero2__scan {
       animation: scan 4.5s ease-in-out infinite 1.2s;
     }
     .ticker__run {

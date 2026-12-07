@@ -1,0 +1,455 @@
+---
+// The enquiry form. Submission is unchanged from the first version: it opens the visitor's
+// email app with the message filled in. Field names (name, email, company, message) are
+// shared with the Hire page; service, budget and timeline are optional extras.
+import { site } from '../../config/site';
+
+const services = [
+  { v: 'Firmware', hint: 'Which chip, what the device does, and where it is today (idea, prototype, shipping).' },
+  { v: 'Bluetooth LE', hint: 'What talks to what: the device, the phone or gateway, and what data moves between them.' },
+  { v: 'IoT product', hint: 'The device, the network it uses, and what people should see in the app or dashboard.' },
+  { v: 'Hardware / PCB', hint: 'What the board must do, size or power limits, and how many you expect to make.' },
+  { v: 'Mobile app', hint: 'Who uses it, iOS, Android or both, and whether it talks to a device or a backend.' },
+  { v: 'Web / SaaS', hint: 'Who signs in, the core thing they do, and anything it must connect to.' },
+  { v: 'AI integration', hint: 'The task you want automated or assisted, and the data it would work from.' },
+  { v: 'Not sure yet', hint: 'Describe the problem in plain words. We will suggest the shape of the solution.' },
+];
+const budgets = ['Not sure yet', 'Under $10k', '$10k to $50k', '$50k+'];
+const timelines = ['As soon as possible', '1 to 3 months', '3 to 6 months', 'Flexible'];
+---
+
+<div class="cf" data-cf>
+  <form class="cf__form" data-contact aria-labelledby="cf-title">
+    <h2 id="cf-title" class="sr-only">Project enquiry</h2>
+
+    <fieldset class="cf__step" data-in>
+      <legend><span class="cf__num">01</span> What are you building?</legend>
+      <div class="chips chips--big">
+        {
+          services.map((s) => (
+            <label class="chip">
+              <input type="radio" name="service" value={s.v} data-hint={s.hint} />
+              <span>{s.v}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="cf__step" data-in style="--d:1">
+      <legend><span class="cf__num">02</span> About you</legend>
+      <div class="cf__row">
+        <div class="field">
+          <input id="cf-name" name="name" autocomplete="name" placeholder=" " required aria-describedby="cf-name-err" />
+          <label for="cf-name">Your name</label>
+          <p class="field__err" id="cf-name-err" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <input id="cf-email" name="email" type="email" autocomplete="email" placeholder=" " required aria-describedby="cf-email-err" />
+          <label for="cf-email">Email</label>
+          <p class="field__err" id="cf-email-err" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="field">
+        <input id="cf-company" name="company" autocomplete="organization" placeholder=" " />
+        <label for="cf-company">Company <span class="field__opt">(optional)</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="cf__step" data-in style="--d:2">
+      <legend><span class="cf__num">03</span> The project</legend>
+      <div class="field field--area">
+        <textarea id="cf-msg" name="message" rows="6" placeholder=" " required aria-describedby="cf-msg-hint cf-msg-err"></textarea>
+        <label for="cf-msg">Tell us about it</label>
+        <p class="field__hint" id="cf-msg-hint" data-hint-out>A paragraph is enough. No specification needed.</p>
+        <p class="field__err" id="cf-msg-err" aria-live="polite"></p>
+      </div>
+
+      <div class="cf__pair">
+        <div role="group" aria-labelledby="cf-budget">
+          <p class="label" id="cf-budget">Budget <span class="field__opt">(optional)</span></p>
+          <div class="chips">
+            {
+              budgets.map((b) => (
+                <label class="chip chip--sm">
+                  <input type="radio" name="budget" value={b} />
+                  <span>{b}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+        <div role="group" aria-labelledby="cf-time">
+          <p class="label" id="cf-time">Timeline <span class="field__opt">(optional)</span></p>
+          <div class="chips">
+            {
+              timelines.map((t) => (
+                <label class="chip chip--sm">
+                  <input type="radio" name="timeline" value={t} />
+                  <span>{t}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="cf__send" data-in style="--d:3">
+      <button class="btn btn--signal btn--round cf__btn" type="submit">Write the email <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="cf__note">Opens your email app with the message ready to send. Nothing is stored on this site.</p>
+    </div>
+  </form>
+
+  <div class="cf__done" data-cf-done hidden tabindex="-1" role="status">
+    <svg class="cf__tick" viewBox="0 0 52 52" aria-hidden="true">
+      <circle cx="26" cy="26" r="24" fill="none" stroke="currentColor" stroke-width="2"></circle>
+      <path d="M15 27l7 7 15-16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <h2 class="cf__done-title">Your message is ready.</h2>
+    <p>Your email app should have opened with everything filled in. Press send there and it reaches us.</p>
+    <p class="muted">
+      Nothing opened? Copy the message and send it to <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+    <div class="cf__done-actions">
+      <button class="btn" type="button" data-cf-copy>Copy the message</button>
+      <button class="btn btn--ghost" type="button" data-cf-back>Edit the message</button>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ to: site.email }}>
+  const root = document.querySelector('[data-cf]');
+  const form = root?.querySelector('[data-contact]');
+  const done = root?.querySelector('[data-cf-done]');
+  const hintOut = root?.querySelector('[data-hint-out]');
+  const defaultHint = hintOut?.textContent;
+  let lastBody = '';
+
+  if (form && done) {
+    form.noValidate = true; // our own inline messages replace the browser bubbles once JS runs
+
+    const messageFor = (el) => {
+      if (el.validity.valueMissing) return el.name === 'message' ? 'Tell us a little about the project.' : `Please add your ${el.name}.`;
+      if (el.validity.typeMismatch) return 'That email address looks incomplete.';
+      return '';
+    };
+    const check = (el) => {
+      const err = document.getElementById(`${el.id}-err`);
+      const msg = messageFor(el);
+      el.setAttribute('aria-invalid', String(Boolean(msg)));
+      if (err) err.textContent = msg;
+      return !msg;
+    };
+    form.querySelectorAll('[required]').forEach((el) => {
+      el.addEventListener('blur', () => el.value && check(el));
+      el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && check(el));
+    });
+
+    // the service chip tailors the hint under the message box
+    form.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.name === 'service' && hintOut) hintOut.textContent = t.dataset.hint || defaultHint;
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const invalid = [...form.querySelectorAll('[required]')].filter((el) => !check(el));
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+      const f = new FormData(form);
+      const extras = [['Building', f.get('service')], ['Budget', f.get('budget')], ['Timeline', f.get('timeline')]]
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join('\n');
+      lastBody = `${f.get('message')}\n\n${extras ? `${extras}\n\n` : ''}${f.get('name')}${f.get('company') ? `, ${f.get('company')}` : ''}\n${f.get('email')}`;
+      const subject = `Project enquiry${f.get('service') ? `: ${f.get('service')}` : ''}`;
+      location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lastBody)}`;
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+    });
+
+    done.querySelector('[data-cf-back]')?.addEventListener('click', () => {
+      done.hidden = true;
+      form.hidden = false;
+      form.querySelector('textarea')?.focus();
+    });
+    done.querySelector('[data-cf-copy]')?.addEventListener('click', async (e) => {
+      const b = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(`To: ${to}\n\n${lastBody}`);
+        b.textContent = 'Copied';
+      } catch {
+        b.textContent = 'Copy failed: select the text in your email app';
+      }
+    });
+  }
+</script>
+
+<style>
+  .cf {
+    position: relative;
+  }
+  .cf__form {
+    display: grid;
+    gap: var(--s-7);
+  }
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .cf__step {
+    display: grid;
+    gap: var(--s-4);
+  }
+  legend {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    margin-bottom: var(--s-4);
+    padding: 0;
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 1;
+  }
+  .cf__num {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--signal-text);
+    transform: translateY(-0.35em);
+  }
+
+  /* chips: real radio inputs, so they work with the keyboard and without JS */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+  .chip input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--paper);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    transition:
+      background-color 200ms var(--ease),
+      color 200ms var(--ease),
+      border-color 200ms var(--ease),
+      transform 200ms var(--ease);
+  }
+  .chips--big .chip span {
+    min-height: 3rem;
+    padding-inline: 1.15rem;
+    font-size: var(--t-base);
+  }
+  .chip span::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    transition: background-color 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .chip:hover span {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+  .chip input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+  .chip input:checked + span::before {
+    background: var(--signal-bright);
+    border-color: var(--signal-bright);
+    transform: scale(1.3);
+  }
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .chip--sm span {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.85rem;
+    font-weight: 500;
+  }
+
+  /* floating-label fields */
+  .cf__row {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .field {
+    position: relative;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 3.6rem;
+    padding: 1.45rem 1rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--paper) 60%, #fff);
+    color: var(--ink);
+    font: inherit;
+    transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+  }
+  .field textarea {
+    min-height: 10rem;
+    resize: vertical;
+    padding-top: 1.7rem;
+  }
+  .field label {
+    position: absolute;
+    left: 1rem;
+    top: 1.1rem;
+    color: var(--muted);
+    pointer-events: none;
+    transform-origin: left top;
+    transition: transform 200ms var(--ease), color 200ms var(--ease);
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 28%, transparent);
+  }
+  .field input:focus + label,
+  .field input:not(:placeholder-shown) + label,
+  .field textarea:focus + label,
+  .field textarea:not(:placeholder-shown) + label {
+    transform: translateY(-0.6rem) scale(0.78);
+    color: var(--ink);
+  }
+  .field__opt {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .field [aria-invalid='true'] {
+    border-color: #b3261e;
+    box-shadow: 0 0 0 3px rgb(179 38 30 / 0.15);
+  }
+  .field__err:not(:empty) {
+    margin-top: 0.4rem;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: #b3261e;
+  }
+  .field__err:not(:empty)::before {
+    content: '! ';
+    font-family: var(--font-mono);
+  }
+  .field__hint {
+    margin-top: 0.45rem;
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+
+  .cf__pair {
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-3);
+  }
+  .cf__pair .label {
+    margin-bottom: var(--s-3);
+  }
+
+  .cf__send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--rule);
+  }
+  .cf__btn {
+    min-height: 3.5rem;
+    padding-inline: 1.8rem;
+    font-size: var(--t-base);
+  }
+  .cf__note {
+    max-width: 22em;
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+
+  /* success state */
+  .cf__done {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    padding: var(--s-7) var(--s-6);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--paper) 50%, #fff);
+    outline: none;
+  }
+  .cf__done[hidden] {
+    display: none;
+  }
+  .cf__tick {
+    width: 3.5rem;
+    color: var(--signal);
+  }
+  .cf__done-title {
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 1;
+  }
+  .cf__done-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cf__tick circle {
+      stroke-dasharray: 151;
+      stroke-dashoffset: 151;
+      animation: draw 700ms var(--ease) forwards;
+    }
+    .cf__tick path {
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+      animation: draw 450ms var(--ease) 550ms forwards;
+    }
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .cf__row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cf__pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

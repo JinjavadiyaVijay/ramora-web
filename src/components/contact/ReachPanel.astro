@@ -1,0 +1,265 @@
+---
+// The dark side panel next to the form: Rajkot's local time, then email, phone and office
+// as cards with copy buttons. Works without JS (the clock shows the time zone, links work).
+import { site } from '../../config/site';
+const tel = site.phone.replace(/\s/g, '');
+const address = `${site.address.line1}, ${site.address.city}, ${site.address.region} ${site.address.postcode}, ${site.address.country}`;
+const cards = [
+  { k: 'Email', v: site.email, href: `mailto:${site.email}`, copy: site.email, icon: 'M3 6h18v12H3zM3 6l9 7 9-7' },
+  { k: 'Phone', v: site.phone, href: `tel:${tel}`, copy: site.phone, icon: 'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z' },
+  { k: 'Office', v: address, href: '#visit', copy: address, icon: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' },
+];
+---
+
+<aside class="rp on-deep" aria-label="Other ways to reach us" data-in style="--d:1">
+  <div class="rp__clock">
+    <p class="label"><span class="rp__live" aria-hidden="true"></span>Rajkot, local time</p>
+    <p class="rp__time" data-rp-time>IST</p>
+    <p class="rp__sub" data-rp-sub>India Standard Time, UTC +5:30</p>
+    <div class="rp__dial" aria-hidden="true"><span data-rp-bar></span></div>
+  </div>
+
+  <ul class="rp__cards">
+    {
+      cards.map((c, i) => (
+        <li class="rp__card" style={`--i:${i}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={c.icon} />
+          </svg>
+          <div>
+            <p class="label">{c.k}</p>
+            <a href={c.href}>{c.v}</a>
+          </div>
+          <button type="button" class="rp__copy" data-copy={c.copy} aria-label={`Copy ${c.k.toLowerCase()}`}>
+            Copy
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="rp__nda">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5z" /></svg>
+    NDA on request, signed before you share any details.
+  </p>
+  <p class="sr-only" aria-live="polite" data-rp-say></p>
+</aside>
+
+<script>
+  const time = document.querySelector<HTMLElement>('[data-rp-time]');
+  const sub = document.querySelector<HTMLElement>('[data-rp-sub]');
+  const bar = document.querySelector<HTMLElement>('[data-rp-bar]');
+  if (time && sub && bar) {
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+    const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'long' });
+    // IST has no daylight saving: a fixed 330 minutes ahead of UTC
+    const diff = 330 + new Date().getTimezoneOffset();
+    const ahead =
+      diff === 0
+        ? 'Same time as you'
+        : `${Math.floor(Math.abs(diff) / 60)}h${Math.abs(diff) % 60 ? ` ${Math.abs(diff) % 60}m` : ''} ${diff > 0 ? 'ahead of' : 'behind'} you`;
+    const tick = () => {
+      const now = new Date();
+      const [h, m] = fmt.format(now).split(':');
+      time.innerHTML = `${h}<i>:</i>${m}`;
+      sub.textContent = `${day.format(now)} · UTC +5:30 · ${ahead}`;
+      bar.style.setProperty('--t', String((Number(h) * 60 + Number(m)) / 1440));
+    };
+    tick();
+    setInterval(tick, 10000);
+  }
+
+  const say = document.querySelector<HTMLElement>('[data-rp-say]');
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy!);
+        b.textContent = 'Copied';
+        b.classList.add('is-done');
+        if (say) say.textContent = 'Copied to clipboard';
+        setTimeout(() => {
+          b.textContent = 'Copy';
+          b.classList.remove('is-done');
+        }, 1800);
+      } catch {
+        if (say) say.textContent = 'Copy failed. Select the text instead.';
+      }
+    }),
+  );
+</script>
+
+<style>
+  .rp {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border-radius: 10px;
+    background: var(--deep);
+    color: var(--on-deep);
+    isolation: isolate;
+  }
+  .rp::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 22rem;
+    aspect-ratio: 1;
+    right: -9rem;
+    top: -9rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 106 31 / 0.28), rgb(60 80 255 / 0.12) 45%, transparent 70%);
+  }
+  .rp .label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .rp__live {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #3ddc84;
+  }
+  .rp__time {
+    margin-top: var(--s-2);
+    font-size: clamp(3.4rem, 2.4rem + 3vw, 4.75rem);
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .rp__time :global(i) {
+    font-style: normal;
+    color: var(--signal-bright);
+  }
+  .rp__sub {
+    margin-top: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.05em;
+    color: var(--on-deep-muted);
+  }
+  /* a 24-hour strip: night at the ends, day in the middle, a marker at the current time */
+  .rp__dial {
+    position: relative;
+    height: 6px;
+    margin-top: var(--s-4);
+    border-radius: 3px;
+    background: linear-gradient(90deg, #1b1f55 0%, #1b1f55 22%, #ffb37a 30%, #ff6a1f 50%, #ffb37a 72%, #1b1f55 80%);
+  }
+  .rp__dial span {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--t, 0.5) * 100%);
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--deep);
+    border-radius: 50%;
+    background: var(--on-deep);
+    transform: translate(-50%, -50%);
+    transition: left 600ms var(--ease);
+  }
+  .rp__dial:not(:has(span[style])) span {
+    display: none;
+  }
+
+  .rp__cards {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .rp__card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    border: 1px solid var(--deep-rule);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.02);
+    transition: border-color 200ms var(--ease), background-color 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .rp__card:hover {
+    border-color: var(--on-deep-muted);
+    background: rgb(255 255 255 / 0.05);
+    transform: translateX(4px);
+  }
+  .rp svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: var(--signal-bright);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .rp__card a {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--on-deep);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .rp__card a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--signal-bright);
+    text-underline-offset: 0.2em;
+  }
+  .rp__copy {
+    min-height: 2.5rem;
+    min-width: 4.5rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--deep-rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--on-deep-muted);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 200ms var(--ease);
+  }
+  .rp__copy:hover {
+    border-color: var(--on-deep);
+    color: var(--on-deep);
+  }
+  .rp__copy.is-done {
+    border-color: #3ddc84;
+    color: #3ddc84;
+  }
+  .rp__nda {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--deep-rule);
+    font-size: var(--t-sm);
+    color: var(--on-deep-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rp__live {
+      animation: live 2s ease-out infinite;
+    }
+    .rp__time :global(i) {
+      animation: blink 2s steps(1) infinite;
+    }
+  }
+  @keyframes live {
+    0% {
+      box-shadow: 0 0 0 0 rgb(61 220 132 / 0.6);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 0.55rem rgb(61 220 132 / 0);
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+</style>

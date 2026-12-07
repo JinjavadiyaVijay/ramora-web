@@ -1,0 +1,717 @@
+---
+// The hiring enquiry form, built as a team picker. Each role is a plain number input,
+// so the form works without JavaScript; with it, +/- buttons appear and the navy panel
+// draws the team as you build it. Sends the same way as the contact form: it opens the
+// visitor's email app with the enquiry filled in.
+import { groups } from './roles';
+import { site } from '../../config/site';
+
+interface Props {
+  models: { name: string; bill: string }[];
+}
+const { models } = Astro.props;
+const durations = ['1 to 3 months', '3 to 6 months', '6 to 12 months', 'More than a year', 'Not sure yet'];
+const starts = ['As soon as possible', 'Within a month', 'In 1 to 3 months', 'Just exploring'];
+---
+
+<section class="tb" id="team" data-scene>
+  <div class="wrap">
+    <header class="tb__head">
+      <p class="eyebrow" data-in>Build your team</p>
+      <h2 class="h2" data-in style="--d:1">Pick the engineers. We come back with people.</h2>
+      <p class="tb__lede" data-in style="--d:2">
+        Choose the roles and how many of each, tell us how you want to work, and send it. We reply with matching
+        engineer profiles for you to interview.
+      </p>
+    </header>
+
+    <!-- shortcut: like the contact form, this opens the visitor's email app with the enquiry filled in.
+         Replace with the server-side form handler before launch (see docs/plan/03-architecture.md). -->
+    <form class="tb__form" data-hire action={`mailto:${site.email}?subject=Hiring%20enquiry`} method="post" enctype="text/plain">
+      <fieldset class="tb__roles" aria-describedby="roles-err" data-in style="--d:2">
+        <legend><span class="tb__step">1</span> Who do you need? <span class="req" aria-hidden="true">*</span></legend>
+        <p class="tb__hint">Fields marked <span class="req" aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required. Add at least one engineer.</p>
+        {
+          groups.map((g) => (
+            <div class="tb__group" style={`--hue:${g.hue}`}>
+              <p class="label">{g.name}</p>
+              <div class="tb__picks">
+                {g.roles.map((r) => (
+                  <div class="pick" data-pick={r.id}>
+                    <span class="pick__badge" aria-hidden="true">{r.short}</span>
+                    <label for={`r-${r.id}`}>{r.name}</label>
+                    <div class="pick__step">
+                      <button type="button" data-dec aria-label={`One fewer ${r.name}`}>−</button>
+                      <input id={`r-${r.id}`} name={r.id} type="number" min="0" max="9" value="0" inputmode="numeric" data-role={r.name} data-short={r.short} data-hue={g.hue} data-slugs={[r.id, ...(r.slugs ?? [])].join(' ')} />
+                      <button type="button" data-inc aria-label={`One more ${r.name}`}>+</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+        <p class="tb__err" id="roles-err" data-roles-err aria-live="assertive"></p>
+      </fieldset>
+
+      <aside class="tb__panel on-deep" aria-label="Your team so far">
+        <div class="tb__panelgrid" aria-hidden="true"></div>
+        <p class="label">Your team</p>
+        <p class="tb__count"><output data-count aria-live="polite">0 engineers</output></p>
+        <ul class="squad" data-squad aria-hidden="true">
+          <li class="squad__ghost"></li><li class="squad__ghost"></li><li class="squad__ghost"></li>
+        </ul>
+        <p class="tb__empty" data-empty>Add a role to start your team.</p>
+        <dl class="tb__sum">
+          <div><dt>Way of working</dt><dd data-sum="model">{models.at(-1)?.name}</dd></div>
+          <div><dt>Duration</dt><dd data-sum="duration">{durations[1]}</dd></div>
+          <div><dt>Start</dt><dd data-sum="start">{starts[0]}</dd></div>
+        </dl>
+        <p class="tb__sent" data-sent hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          Enquiry written
+        </p>
+      </aside>
+
+      <fieldset class="tb__how" data-in style="--d:3">
+        <legend><span class="tb__step">2</span> How do you want to work?</legend>
+        <div class="tb__models" role="radiogroup" aria-label="Way of working">
+          {
+            [...models, { name: 'Not sure yet', bill: 'We will suggest one' }].map((m, i) => (
+              <label class="mcard">
+                <input type="radio" name="model" value={m.name} checked={i === models.length - 1} />
+                <span class="mcard__name">{m.name}</span>
+                <span class="mcard__bill">{m.bill}</span>
+              </label>
+            ))
+          }
+        </div>
+        <div class="tb__row">
+          <label class="field">
+            <span class="label">Duration <span class="req" aria-hidden="true">*</span></span>
+            <select name="duration" required>
+              {durations.map((d, i) => <option selected={i === 1}>{d}</option>)}
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Start <span class="req" aria-hidden="true">*</span></span>
+            <select name="start" required>
+              {starts.map((s) => <option>{s}</option>)}
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="tb__you" data-in style="--d:4">
+        <legend><span class="tb__step">3</span> About you</legend>
+        <div class="tb__row">
+          <label class="field">
+            <span class="label">Your name <span class="req" aria-hidden="true">*</span></span>
+            <input name="name" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span class="label">Work email <span class="req" aria-hidden="true">*</span></span>
+            <input name="email" type="email" autocomplete="email" required />
+          </label>
+          <label class="field">
+            <span class="label">Company</span>
+            <input name="company" autocomplete="organization" />
+          </label>
+          <label class="field">
+            <span class="label">Phone</span>
+            <input name="phone" type="tel" autocomplete="tel" />
+          </label>
+        </div>
+        <label class="field">
+          <span class="label">What will they work on? <span class="req" aria-hidden="true">*</span></span>
+          <textarea name="message" rows="5" required placeholder="The product, the stack you use today, and where you need help."></textarea>
+        </label>
+        <div class="tb__send">
+          <button class="btn btn--signal btn--round" type="submit">Write the enquiry email <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="tb__note muted">This opens your email app with the enquiry ready to send. NDA on request.</p>
+        </div>
+        <p class="tb__status" data-status role="status"></p>
+      </fieldset>
+    </form>
+  </div>
+</section>
+
+<script define:vars={{ to: site.email }}>
+  const form = document.querySelector('[data-hire]');
+  if (form) {
+    const inputs = [...form.querySelectorAll('input[type=number]')];
+    const squad = form.querySelector('[data-squad]');
+    const count = form.querySelector('[data-count]');
+    const err = form.querySelector('[data-roles-err]');
+    const status = form.querySelector('[data-status]');
+    const sent = form.querySelector('[data-sent]');
+    const clamp = (i) => Math.min(9, Math.max(0, Math.round(Number(i.value) || 0)));
+    const total = () => inputs.reduce((n, i) => n + clamp(i), 0);
+
+    const render = () => {
+      const n = total();
+      count.textContent = `${n} engineer${n === 1 ? '' : 's'}`;
+      form.querySelector('[data-empty]').hidden = n > 0;
+      squad.classList.toggle('has-team', n > 0);
+      // keep the avatars already drawn so only new ones pop in
+      const keys = inputs.flatMap((i) => Array.from({ length: clamp(i) }, (_, k) => `${i.name}-${k}`));
+      squad.querySelectorAll('li').forEach((li) => {
+        if (!keys.includes(li.dataset.k)) li.remove();
+      });
+      let prev = null;
+      for (const k of keys) {
+        let li = squad.querySelector(`[data-k="${k}"]`);
+        if (!li) {
+          const i = form.elements.namedItem(k.replace(/-\d+$/, ''));
+          li = document.createElement('li');
+          li.dataset.k = k;
+          li.style.setProperty('--hue', i.dataset.hue);
+          li.innerHTML = `<b>${i.dataset.short}</b><span>${i.dataset.role}</span>`;
+        }
+        if (prev ? prev.nextSibling !== li : squad.firstChild !== li) squad.insertBefore(li, prev ? prev.nextSibling : squad.firstChild);
+        prev = li;
+      }
+      inputs.forEach((i) => i.closest('.pick').classList.toggle('is-picked', clamp(i) > 0));
+      for (const key of ['model', 'duration', 'start']) {
+        const v = new FormData(form).get(key);
+        form.querySelector(`[data-sum="${key}"]`).textContent = v;
+      }
+      if (n > 0) err.textContent = '';
+      sent.hidden = true;
+    };
+
+    const bump = (input, d) => {
+      input.value = String(Math.min(9, Math.max(0, clamp(input) + d)));
+      render();
+    };
+
+    form.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-inc],[data-dec]');
+      if (b) bump(b.parentElement.querySelector('input'), b.hasAttribute('data-inc') ? 1 : -1);
+    });
+    form.addEventListener('input', render);
+    form.addEventListener('change', render);
+
+    // "Add to team" links and "Choose this" buttons elsewhere on the page
+    document.addEventListener('click', (e) => {
+      const add = e.target.closest('[data-add]');
+      if (add) {
+        bump(form.elements.namedItem(add.dataset.add), 1);
+        const pick = form.querySelector(`[data-pick="${add.dataset.add}"]`);
+        pick.classList.remove('is-flash');
+        void pick.offsetWidth;
+        pick.classList.add('is-flash');
+      }
+      const model = e.target.closest('[data-model]');
+      if (model) {
+        const r = [...form.elements.model].find((x) => x.value === model.dataset.model);
+        if (r) r.checked = true;
+        render();
+      }
+    });
+
+    // the old site linked here as ?role=react, ?role=firmware...
+    const slug = new URLSearchParams(location.search).get('role');
+    const match = slug && form.querySelector(`[data-slugs~="${CSS.escape(slug)}"]`);
+    if (match) {
+      match.value = '1';
+      render();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (total() === 0) {
+        err.textContent = 'Add at least one engineer to your team.';
+        inputs[0].closest('.pick').querySelector('[data-inc]').focus();
+        return;
+      }
+      const f = new FormData(form);
+      const team = inputs.filter((i) => clamp(i) > 0).map((i) => `${clamp(i)} × ${i.dataset.role}`);
+      const n = total();
+      const body = [
+        `Team: ${team.join(', ')}`,
+        `Way of working: ${f.get('model')}`,
+        `Duration: ${f.get('duration')}`,
+        `Start: ${f.get('start')}`,
+        '',
+        f.get('message'),
+        '',
+        `${f.get('name')}${f.get('company') ? `, ${f.get('company')}` : ''}`,
+        f.get('email'),
+        f.get('phone') || '',
+      ].join('\n');
+      location.href = `mailto:${to}?subject=${encodeURIComponent(`Hiring enquiry: ${n} engineer${n === 1 ? '' : 's'}`)}&body=${encodeURIComponent(body)}`;
+      sent.hidden = false;
+      status.innerHTML = `Your email app should now be open with the enquiry ready to send. If nothing opened, write to <a href="mailto:${to}">${to}</a>.`;
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .tb {
+    padding-block: var(--s-9);
+    background:
+      radial-gradient(60rem 30rem at 100% 0%, rgb(255 106 31 / 0.07), transparent 60%),
+      var(--paper);
+  }
+  .tb__n {
+    color: var(--ink);
+    margin-right: 0.6em;
+  }
+  .tb__head h2 {
+    max-width: 14em;
+    margin-top: var(--s-3);
+    font-weight: 800;
+    font-stretch: 70%;
+  }
+  .tb__lede {
+    max-width: 36em;
+    margin-top: var(--s-4);
+    font-size: var(--t-md);
+    color: var(--muted);
+  }
+
+  .tb__form {
+    display: grid;
+    gap: var(--s-6);
+    margin-top: var(--s-7);
+    grid-template-areas: 'roles' 'panel' 'how' 'you';
+  }
+  .tb__roles { grid-area: roles; }
+  .tb__panel { grid-area: panel; }
+  .tb__how { grid-area: how; }
+  .tb__you { grid-area: you; }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 0;
+    margin-bottom: var(--s-4);
+    font-size: var(--t-lg);
+    font-weight: 750;
+    font-stretch: 75%;
+    line-height: 1.1;
+  }
+  .tb__step {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    font-stretch: 100%;
+  }
+  .req {
+    color: var(--signal-text);
+  }
+  .tb__hint {
+    margin-bottom: var(--s-5);
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+
+  /* role tiles */
+  .tb__group + .tb__group {
+    margin-top: var(--s-5);
+  }
+  .tb__group > .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: var(--s-2);
+  }
+  .tb__group > .label::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 2px;
+    background: var(--hue);
+  }
+  .tb__picks {
+    display: grid;
+    gap: var(--s-2);
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+  .pick {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 0.55rem 0.6rem 0.55rem 0.55rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.55);
+    transition:
+      border-color 200ms var(--ease),
+      background-color 200ms var(--ease),
+      box-shadow 200ms var(--ease),
+      transform 200ms var(--ease);
+  }
+  .pick:hover {
+    border-color: var(--border);
+  }
+  .pick.is-picked {
+    border-color: var(--ink);
+    background: #fff;
+    box-shadow: inset 4px 0 0 var(--hue), 0 10px 24px -18px rgb(0 1 31 / 0.5);
+  }
+  .pick__badge {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 6px;
+    background: var(--deep);
+    color: var(--on-deep);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    box-shadow: inset 0 -3px 0 var(--hue);
+  }
+  .pick label {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .pick__step {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .pick__step input {
+    width: 2.6rem;
+    min-height: 2.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 600 var(--t-base) var(--font-mono);
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .js .pick__step input::-webkit-inner-spin-button,
+  .js .pick__step input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .pick__step button {
+    display: none;
+    width: 2.5rem;
+    min-height: 2.5rem;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 1.15rem var(--font-mono);
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .js .pick__step button {
+    display: block;
+  }
+  .pick__step button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .tb__err:not(:empty) {
+    margin-top: var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    border-left: 3px solid var(--signal-text);
+    background: rgb(168 56 0 / 0.07);
+    color: var(--signal-text);
+    font-weight: 600;
+  }
+
+  /* the live team panel */
+  .tb__panel {
+    position: relative;
+    overflow: hidden;
+    align-self: start;
+    padding: var(--s-6);
+    border-radius: 14px;
+    background:
+      radial-gradient(30rem 18rem at 100% 0%, rgb(255 106 31 / 0.2), transparent 65%),
+      var(--deep);
+    color: var(--on-deep);
+    box-shadow: 0 40px 80px -40px rgb(0 1 31 / 0.7);
+    isolation: isolate;
+  }
+  html:not(.js) .tb__panel {
+    display: none;
+  }
+  .tb__panelgrid {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(to bottom, #000, transparent 80%);
+  }
+  .tb__count {
+    margin-top: var(--s-2);
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 1;
+  }
+  .squad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    margin-top: var(--s-5);
+  }
+  .squad li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--deep-raised);
+    border: 2px solid var(--hue, var(--deep-rule));
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+  .squad li b {
+    font-weight: 500;
+  }
+  .squad li span {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: var(--on-deep);
+    color: var(--deep);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    pointer-events: none;
+    transition: opacity 160ms, transform 160ms;
+  }
+  .squad li:hover span {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .squad .squad__ghost {
+    border: 2px dashed var(--deep-rule);
+    background: none;
+  }
+  .squad.has-team .squad__ghost {
+    display: none;
+  }
+  .tb__empty {
+    margin-top: var(--s-3);
+    font-size: var(--t-sm);
+    color: var(--on-deep-muted);
+  }
+  .tb__sum {
+    margin: var(--s-6) 0 0;
+    border-top: 1px solid var(--deep-rule);
+  }
+  .tb__sum div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--deep-rule);
+    font-size: var(--t-sm);
+  }
+  .tb__sum dt {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
+  }
+  .tb__sum dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+  }
+  .tb__sent {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+    color: var(--signal-bright);
+    font-weight: 600;
+  }
+  .tb__sent svg {
+    width: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* way of working */
+  .tb__models {
+    display: grid;
+    gap: var(--s-2);
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
+  .mcard {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: var(--s-4) var(--s-4) var(--s-4) 3rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.55);
+    cursor: pointer;
+    transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+  }
+  .mcard input {
+    position: absolute;
+    left: var(--s-4);
+    top: 1.15rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+  .mcard:has(:checked) {
+    border-color: var(--ink);
+    background: #fff;
+    box-shadow: inset 0 -3px 0 var(--signal);
+  }
+  .mcard:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .mcard__name {
+    font-weight: 700;
+  }
+  .mcard__bill {
+    font-size: var(--t-sm);
+    color: var(--muted);
+  }
+
+  /* text fields */
+  .tb__row {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-5);
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+  .tb__you .tb__row {
+    margin-top: 0;
+    margin-bottom: var(--s-4);
+  }
+  .field {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    transition: border-color 160ms, box-shadow 160ms;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field :focus-visible {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgb(16 20 19 / 0.15);
+  }
+  .field :user-invalid {
+    border-color: var(--signal-text);
+    box-shadow: 0 0 0 3px rgb(168 56 0 / 0.12);
+  }
+  .tb__send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+    margin-top: var(--s-5);
+  }
+  .tb__note {
+    font-size: var(--t-sm);
+  }
+  .tb__status:not(:empty) {
+    margin-top: var(--s-5);
+    padding: var(--s-4);
+    border-left: 3px solid var(--ink);
+    background: #fff;
+    font-weight: 500;
+  }
+
+  @media (min-width: 64rem) {
+    .tb__form {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      grid-template-areas: 'roles panel' 'how panel' 'you panel';
+      column-gap: var(--s-8);
+      row-gap: var(--s-7);
+    }
+    html:not(.js) .tb__form {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'roles' 'how' 'you';
+    }
+    .tb__panel {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .squad li:not(.squad__ghost) {
+      animation: pop 420ms var(--ease) both;
+    }
+    .pick.is-flash {
+      animation: flash 900ms var(--ease);
+    }
+    .tb__sent:not([hidden]) svg path {
+      stroke-dasharray: 24;
+      animation: tick 500ms var(--ease) both;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4) translateY(8px);
+    }
+  }
+  @keyframes flash {
+    30% {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 4px var(--hue), 0 10px 24px -18px rgb(0 1 31 / 0.5);
+    }
+  }
+  @keyframes tick {
+    from {
+      stroke-dashoffset: 24;
+    }
+  }
+</style>

@@ -1,13 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import Section from '../components/Section.astro';
-
-const roles = [
-  { group: 'Embedded', items: ['Firmware engineer', 'Bluetooth LE engineer', 'IoT engineer'] },
-  { group: 'Mobile', items: ['Android (Kotlin, Java)', 'iOS', 'Flutter'] },
-  { group: 'Web', items: ['React', 'Angular', 'Vue', 'Node.js', 'Python', 'Laravel'] },
-];
+import TeamBuilder from '../components/hire/TeamBuilder.astro';
+import LogoMarquee from '../components/LogoMarquee.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { groups } from '../components/hire/roles';
 
 const models = [
   {
@@ -32,105 +28,650 @@ const models = [
     bill: 'Monthly, per engineer',
   },
 ];
+
+const why = [
+  { t: 'Named engineers', d: 'You meet and interview the people who will do the work. No anonymous pool, no swaps without asking.' },
+  { t: 'Your tools, your process', d: 'They join your repository, your board and your stand-up, and follow your code review rules.' },
+  { t: 'Hardware and software in one place', d: 'Need a firmware engineer and a React developer on the same product? They already sit together.' },
+  { t: 'You own everything', d: 'Code, designs and documents are yours. NDA signed before you share any details, if you want one.' },
+  { t: 'Start small', d: 'Begin with one engineer for a month. Add people, or stop, as the plan changes.' },
+  { t: 'Overlap with your day', d: 'Working hours arranged to overlap with yours for calls and reviews.' },
+];
+
+const steps = [
+  { t: 'Tell us the roles', d: 'Pick roles and numbers below, or just describe the work.' },
+  { t: 'Get profiles', d: 'We send profiles of engineers who match the stack and the seniority.' },
+  { t: 'Interview', d: 'Talk to them yourself. Technical questions welcome.' },
+  { t: 'Onboard', d: 'Access to your tools, a first task, and a check-in after the first week.' },
+  { t: 'Scale', d: 'Add or remove people with notice, as the work needs.' },
+];
+const floats = groups.slice(0, 4).map((g) => ({ name: g.roles[0].name, short: g.roles[0].short, hue: g.hue }));
 ---
 
 <Base
-  title="Hire Dedicated Firmware, BLE and Mobile Developers | Ramora"
-  description="Add firmware, Bluetooth LE, mobile or web engineers to your team by the month. Named engineers who join your tools and stand-ups."
+  title="Hire Dedicated Web, Mobile, AI and Firmware Developers | Ramora"
+  description="Add web, mobile, AI integration or embedded engineers to your team by the month. Named engineers who join your tools and stand-ups."
 >
-  <PageHead
-    label="Hire"
-    title="Engineers who join your team, not a queue of tickets."
-    lede="When you already have a plan and need more people to carry it out, our engineers work inside your team: your repository, your board, your stand-up."
+  <!-- Hero: light, with the team drifting around the illustration -->
+  <section class="hh" data-scene>
+    <div class="wrap hh__in">
+      <div>
+        <p class="eyebrow" data-in>Hire developers</p>
+        <h1 data-in style="--d:1">Engineers who join your team, not a queue of tickets.</h1>
+        <p class="hh__lede" data-in style="--d:2">
+          When you have a plan and need more people to carry it out, our engineers work inside your team: your repository, your board, your
+          stand-up.
+        </p>
+        <div class="hh__btns" data-in style="--d:3">
+          <a class="btn btn--signal btn--round" href="#team">Build your team <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--ghost btn--round hh__ghost" href="#roles">See the roles</a>
+        </div>
+        <ul class="chk hh__chk" data-in style="--d:4">
+          <li>NDA before you share details</li>
+          <li>Interview every engineer</li>
+          <li>Monthly, no long lock-in</li>
+        </ul>
+      </div>
+      <div class="hh__art" data-in style="--d:2">
+        <div class="hh__blob" aria-hidden="true"></div>
+        <img src="/img/animated/developer-activity-bro.webp" alt="Illustration of developers collaborating on code and a dashboard" loading="eager" decoding="async" />
+        {
+          floats.map((f, i) => (
+            <span class={`hh__chip hh__chip--${i}`} aria-hidden="true">
+              <b style={`background:${f.hue}`}>{f.short}</b>
+              {f.name}
+              <i>Available</i>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Roles by discipline -->
+  <section class="sec sec--white roles" id="roles" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>Hire by role</p>
+        <h2 class="h2" data-in style="--d:1">Four disciplines. One team.</h2>
+        <p data-in style="--d:2">Pick from any of them. They are used to working together on the same product.</p>
+      </div>
+      <ul class="roles__grid">
+        {
+          groups.map((g, i) => (
+            <li class="rc" data-in style={`--hue:${g.hue};--d:${i + 2}`}>
+              <div class="rc__art">
+                <img src={g.art} alt={g.artAlt} loading="lazy" decoding="async" />
+              </div>
+              <div class="rc__body">
+                <h3>{g.name}</h3>
+                <p>{g.intro}</p>
+                <ul class="rc__list">
+                  {g.roles.map((r) => (
+                    <li>
+                      <a href={`?role=${r.id}#team`} data-pick={r.id}>
+                        <b>{r.short}</b>
+                        <span>{r.name}</span>
+                        <span class="rc__add" aria-hidden="true">+</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Why hire from us: office photo beside the reasons -->
+  <section class="sec sec--deep on-deep why" data-scene>
+    <div class="wrap why__in">
+      <figure class="why__photo" data-in>
+        <img src="/img/why-withus.webp" alt="An office with engineers at their desks in evening light" loading="lazy" decoding="async" />
+        <figcaption>
+          <b>One studio</b>
+          Embedded, mobile, web and AI engineers in the same room in Rajkot, India.
+        </figcaption>
+      </figure>
+      <div>
+        <div class="sec__head">
+          <p class="eyebrow" data-in>Why hire from Ramora</p>
+          <h2 class="h2" data-in style="--d:1">What you get that a job board will not give you.</h2>
+        </div>
+        <ul class="why__grid">
+          {
+            why.map((w, i) => (
+              <li data-in style={`--d:${i + 2}`}>
+                <span class="why__n">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{w.t}</h3>
+                <p>{w.d}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ways of working -->
+  <section class="sec mdl" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>Ways of working</p>
+        <h2 class="h2" data-in style="--d:1">Pick how much you hand over.</h2>
+      </div>
+      <ol class="mdl__grid">
+        {
+          models.map((m, i) => (
+            <li class="card card--lift mdl__card" data-in style={`--d:${i + 2}`}>
+              <span class="mdl__meter" aria-hidden="true">
+                {[0, 1, 2].map((k) => (
+                  <i class={k <= 2 - i ? 'on' : ''} />
+                ))}
+              </span>
+              <h3>{m.name}</h3>
+              <p class="mdl__who">{m.who}</p>
+              <dl>
+                <div>
+                  <dt>We do</dt>
+                  <dd>{m.we}</dd>
+                </div>
+                <div>
+                  <dt>You do</dt>
+                  <dd>{m.you}</dd>
+                </div>
+                <div>
+                  <dt>Billing</dt>
+                  <dd>{m.bill}</dd>
+                </div>
+              </dl>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mdl__note" data-in>Bars show how much of the work we own.</p>
+    </div>
+  </section>
+
+  <TeamBuilder models={models} />
+
+  <!-- Hiring process -->
+  <section class="sec sec--white hp" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>Hiring process</p>
+        <h2 class="h2" data-in style="--d:1">From first message to first commit.</h2>
+      </div>
+      <ol class="hp__row">
+        {
+          steps.map((s, i) => (
+            <li style={`--i:${i}`}>
+              <span class="hp__dot">{i + 1}</span>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec tech" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>Technology</p>
+        <h2 class="h2" data-in style="--d:1">The stacks our engineers work in.</h2>
+      </div>
+    </div>
+    <LogoMarquee />
+  </section>
+
+  <CtaBand
+    title="Not sure which roles you need?"
+    text="Describe the product and the deadline. We will suggest a team, and say honestly if you need fewer people than you think."
+    image={{ src: '/img/animated/company-pana.webp', alt: 'Illustration of a team meeting around a table' }}
+    cta={{ label: 'Describe the work', href: '/contact/' }}
   />
-
-  <Section n="01" label="Three ways to work" title="Pick the amount of us you need.">
-    <div class="models">
-      {
-        models.map((m) => (
-          <article class="model">
-            <h3>{m.name}</h3>
-            <dl>
-              <div><dt class="label">For when</dt><dd>{m.who}</dd></div>
-              <div><dt class="label">We do</dt><dd>{m.we}</dd></div>
-              <div><dt class="label">You do</dt><dd>{m.you}</dd></div>
-              <div><dt class="label">Billed</dt><dd>{m.bill}</dd></div>
-            </dl>
-          </article>
-        ))
-      }
-    </div>
-  </Section>
-
-  <Section n="02" label="Roles" title="Who you can hire.">
-    <div class="roles">
-      {
-        roles.map((r) => (
-          <div>
-            <p class="label">{r.group}</p>
-            <ul>
-              {r.items.map((i) => <li>{i}</li>)}
-            </ul>
-          </div>
-        ))
-      }
-    </div>
-    <p class="roles__cta"><a class="btn" href="/contact/">Tell us who you need <span class="arrow" aria-hidden="true">→</span></a></p>
-  </Section>
 </Base>
 
+<script>
+  // Role links fill the team builder in place, without a reload.
+  document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const input = document.querySelector<HTMLInputElement>(`#r-${CSS.escape(a.dataset.pick!)}`);
+      if (!input) return;
+      e.preventDefault();
+      input.value = String(Math.min(9, Number(input.value) + 1));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.getElementById('team')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }),
+  );
+</script>
+
 <style>
-  .models {
+  /* hero */
+  .hh {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 80% 20%, rgb(255 106 31 / 0.12), transparent 40%),
+      radial-gradient(circle at 10% 90%, rgb(70 90 255 / 0.08), transparent 45%),
+      var(--paper);
+  }
+  .hh__in {
     display: grid;
-    border-top: 1px solid var(--ink);
+    gap: var(--s-8);
+    align-items: center;
+    padding-block: var(--s-9);
   }
-  .model {
-    padding: var(--s-5) 0 var(--s-6);
-    border-bottom: 1px solid var(--rule);
+  .hh h1 {
+    max-width: 12em;
+    margin-top: var(--s-4);
+    font-size: var(--t-2xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 0.92;
   }
-  .model h3 {
-    margin-bottom: var(--s-4);
+  .hh__lede {
+    max-width: 34em;
+    margin-top: var(--s-5);
+    color: var(--muted);
+    font-size: var(--t-md);
   }
-  .model dl {
+  .hh__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .hh__ghost {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .hh__chk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    margin-top: var(--s-6);
+    font-weight: 600;
+  }
+  .hh__art {
+    position: relative;
+    max-width: 36rem;
+    justify-self: center;
+  }
+  .hh__blob {
+    position: absolute;
+    inset: 6% 4%;
+    border-radius: 42% 58% 55% 45% / 50% 40% 60% 50%;
+    background: linear-gradient(135deg, #fff, #e3e7f7);
+    box-shadow: var(--shadow);
+  }
+  .hh__art img {
+    position: relative;
+    width: 100%;
+  }
+  .hh__chip {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.9rem 0.5rem 0.5rem;
+    border-radius: 99px;
+    background: var(--white);
+    box-shadow: var(--shadow-up);
+    font-size: var(--t-sm);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .hh__chip b {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--deep);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+  .hh__chip i {
+    padding: 0.15rem 0.5rem;
+    border-radius: 99px;
+    background: rgb(34 163 86 / 0.12);
+    color: #1d7f45;
+    font-size: 0.7rem;
+    font-style: normal;
+  }
+  .hh__chip--0 { top: 4%; left: -4%; }
+  .hh__chip--1 { top: 22%; right: -6%; }
+  .hh__chip--2 { bottom: 20%; left: -8%; }
+  .hh__chip--3 { bottom: 2%; right: 2%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hh__chip {
+      animation: bob 5s ease-in-out infinite;
+    }
+    .hh__chip--1 { animation-delay: -1.2s; }
+    .hh__chip--2 { animation-delay: -2.4s; }
+    .hh__chip--3 { animation-delay: -3.6s; }
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @media (max-width: 40rem) {
+    .hh__chip {
+      font-size: 0.7rem;
+    }
+    .hh__chip i {
+      display: none;
+    }
+    .hh__chip--0,
+    .hh__chip--2 { left: 0; }
+    .hh__chip--1 { right: 0; }
+  }
+  @media (min-width: 60rem) {
+    .hh__in {
+      grid-template-columns: 1.1fr 1fr;
+      min-height: min(44rem, calc(100svh - 8rem));
+    }
+  }
+
+  /* roles */
+  .roles__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .rc {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-top: 4px solid var(--hue);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    transition:
+      transform 400ms var(--ease),
+      box-shadow 400ms var(--ease);
+  }
+  .rc:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-up);
+  }
+  .rc__art {
+    aspect-ratio: 4 / 3;
+    background: radial-gradient(circle at 50% 60%, #fff 0 40%, color-mix(in srgb, var(--hue) 14%, #fff) 80%);
+  }
+  .rc__art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8%;
+    transition: transform 700ms var(--ease);
+  }
+  .rc:hover .rc__art img {
+    transform: scale(1.06);
+  }
+  .rc__body {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-5);
+  }
+  .rc h3 {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .rc__body > p {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+  .rc__list {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    list-style: none;
+  }
+  .rc__list a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: 10px;
+    background: var(--white);
+    color: inherit;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 250ms var(--ease);
+  }
+  .rc__list a:hover {
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .rc__list b {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 8px;
+    background: var(--hue);
+    color: var(--deep);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+  }
+  .rc__add {
+    margin-left: auto;
+    color: var(--signal-text);
+    font-size: 1.2rem;
+    font-weight: 400;
+  }
+  .rc__list a:hover .rc__add {
+    color: var(--signal-bright);
+  }
+
+  /* why */
+  .why__in {
+    display: grid;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .why__photo {
+    position: relative;
     margin: 0;
+    overflow: hidden;
+    border-radius: var(--r-lg);
   }
-  .model dl div {
-    padding: 0.7rem 0;
+  .why__photo img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .why__photo figcaption {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    gap: 0.25rem;
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r);
+    background: rgb(0 1 31 / 0.7);
+    backdrop-filter: blur(10px);
+    color: var(--on-deep-muted);
+    font-size: var(--t-sm);
+  }
+  .why__photo b {
+    color: var(--signal-bright);
+    font-size: var(--t-md);
+  }
+  .why__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-5) var(--s-6);
+    padding: 0;
+    list-style: none;
+  }
+  .why__grid li {
+    display: grid;
+    gap: var(--s-2);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--deep-rule);
+  }
+  .why__n {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    color: var(--signal-bright);
+  }
+  .why__grid h3 {
+    font-size: var(--t-md);
+    font-weight: 800;
+  }
+  .why__grid p {
+    color: var(--on-deep-muted);
+    font-size: var(--t-sm);
+  }
+  @media (min-width: 60rem) {
+    .why__in {
+      grid-template-columns: 0.8fr 1.4fr;
+      gap: var(--s-9);
+    }
+  }
+
+  /* models */
+  .mdl__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .mdl__card {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding: var(--s-6);
+  }
+  .mdl__meter {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .mdl__meter i {
+    width: 2rem;
+    height: 0.45rem;
+    border-radius: 99px;
+    background: var(--rule);
+  }
+  .mdl__meter i.on {
+    background: var(--signal);
+  }
+  .mdl__card h3 {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .mdl__who {
+    color: var(--muted);
+  }
+  .mdl__card dl {
+    display: grid;
+    gap: var(--s-3);
+    margin: var(--s-2) 0 0;
+  }
+  .mdl__card dl div {
+    padding-top: var(--s-3);
     border-top: 1px solid var(--rule);
   }
-  .model dd {
+  .mdl__card dt {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+  }
+  .mdl__card dd {
     margin: 0.2rem 0 0;
     font-size: var(--t-sm);
   }
-  .roles {
+  .mdl__note {
+    margin-top: var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-xs);
+    text-align: center;
+  }
+
+  /* process */
+  .hp__row {
     display: grid;
-    gap: var(--s-6);
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
   }
-  .roles ul {
-    margin-top: var(--s-3);
-    border-top: 1px solid var(--ink);
+  .hp__row li {
+    position: relative;
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--paper);
   }
-  .roles li {
-    padding: 0.8rem 0;
-    border-bottom: 1px solid var(--rule);
-    font-weight: 500;
+  .hp__dot {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: var(--s-2);
+    border-radius: 50%;
+    background: var(--deep);
+    color: var(--signal-bright);
+    font-size: var(--t-lg);
+    font-weight: 800;
+    transition:
+      background 400ms var(--ease) calc(var(--i) * 200ms + 200ms),
+      color 400ms var(--ease) calc(var(--i) * 200ms + 200ms);
   }
-  .roles__cta {
-    margin-top: var(--s-7);
+  .hp.is-in .hp__dot {
+    background: var(--signal);
+    color: #fff;
+  }
+  .hp__row h3 {
+    font-size: var(--t-md);
+    font-weight: 800;
+  }
+  .hp__row p {
+    color: var(--muted);
+    font-size: var(--t-sm);
   }
   @media (min-width: 60rem) {
-    .models {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .hp__row {
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--s-4);
     }
-    .model {
-      padding-right: var(--s-5);
+    .hp__row li:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -1.05rem;
+      top: 2.1rem;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      background: var(--white);
+      box-shadow: var(--shadow);
+      color: var(--signal-text);
+      font-size: 0.8rem;
     }
-    .model + .model {
-      padding-left: var(--s-5);
-      border-left: 1px solid var(--rule);
-    }
-    .roles {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+  }
+
+  .tech .sec__head {
+    margin-bottom: var(--s-6);
   }
 </style>

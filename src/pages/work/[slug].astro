@@ -1,8 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
 import ProjectArt from '../../components/ProjectArt.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { services } from '../../data/services';
 import { site } from '../../config/site';
 
 export async function getStaticPaths() {
@@ -18,15 +19,20 @@ const d = entry.data;
 const { Content } = await render(entry);
 const statusLabel = { shipped: 'Shipped', trial: 'Field trial', prototype: 'Prototype' } as const;
 const chain = ['sensor', 'firmware', 'radio', 'app', 'cloud'] as const;
+const used = services.filter((s) => d.services.includes(s.slug));
+// Gantt: each phase's width follows its duration in weeks ("6 weeks" → 6); unknown counts as 1.
+const weeks = d.phases.map((p) => Number(p.duration?.match(/\d+/)?.[0] ?? 1));
+const total = weeks.reduce((a, b) => a + b, 0);
+let start = 0;
+const bars = d.phases.map((p, i) => {
+  const bar = { ...p, from: (start / total) * 100, size: (weeks[i] / total) * 100 };
+  start += weeks[i];
+  return bar;
+});
+const pad = (n: number) => String(n + 1).padStart(2, '0');
 
 const schema = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: d.title,
-    description: d.line,
-    author: { '@type': 'Organization', name: site.name },
-  },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.line, author: { '@type': 'Organization', name: site.name } },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -39,59 +45,102 @@ const schema = [
 ---
 
 <Base title={`${d.title} | Ramora case study`} description={d.line} schema={schema} ogType="article">
-  <PageHead label={`Work · ${d.sector}`} title={d.title} lede={d.line} />
-
-  <section class="case">
-    <div class="wrap case__grid">
-      <aside class="case__info">
-        <figure class="case__art">
+  <!-- Hero: the project photo, full width, with the title over it -->
+  <section class:list={['ch on-deep', { 'ch--art': !d.image }]} data-scene>
+    {
+      d.image ? (
+        <img class="ch__bg" src={d.image.src} alt={d.image.alt} loading="eager" decoding="async" />
+      ) : (
+        <div class="ch__art" aria-hidden="true">
           <ProjectArt slug={entry.id} />
-          <figcaption class="label">Diagram, not a product photo</figcaption>
-        </figure>
-        <p class="label">Project information</p>
-        <table class="spec">
-          <tbody>
-            <tr><th scope="row">Sector</th><td>{d.sector}</td></tr>
-            {d.environment && <tr><th scope="row">Environment</th><td>{d.environment}</td></tr>}
-            <tr>
-              <th scope="row">Status</th>
-              <td>{d.status ? statusLabel[d.status] : <span class="tbc">To confirm</span>}</td>
-            </tr>
-            <tr>
-              <th scope="row">Our scope</th>
-              <td>{d.scope ?? <span class="tbc">To confirm</span>}</td>
-            </tr>
-            {d.client && <tr><th scope="row">Client</th><td>{d.client}</td></tr>}
-            {d.year && <tr><th scope="row">Year</th><td>{d.year}</td></tr>}
-            {d.duration && <tr><th scope="row">Duration</th><td>{d.duration}</td></tr>}
-            {d.team && <tr><th scope="row">Team</th><td>{d.team}</td></tr>}
-            {
-              d.parts.length > 0 && (
-                <tr>
-                  <th scope="row">Parts</th>
-                  <td><span class="tags">{d.parts.map((p) => <span class="tag">{p}</span>)}</span></td>
-                </tr>
-              )
-            }
-            {
-              d.stack.length > 0 && (
-                <tr>
-                  <th scope="row">Software</th>
-                  <td><span class="tags">{d.stack.map((p) => <span class="tag">{p}</span>)}</span></td>
-                </tr>
-              )
-            }
-          </tbody>
-        </table>
-      </aside>
+        </div>
+      )
+    }
+    <div class="ch__shade" aria-hidden="true"></div>
+    <div class="wrap ch__in">
+      <nav class="ch__crumb" aria-label="Breadcrumb" data-in>
+        <a href="/work/">Work</a> <span aria-hidden="true">/</span> <span>{d.sector}</span>
+      </nav>
+      <h1 data-in style="--d:1">{d.title}</h1>
+      <p class="ch__lede" data-in style="--d:2">{d.glance ?? d.line}</p>
+      <ul class="ch__facts" data-in style="--d:3">
+        <li><span>Sector</span>{d.sector}</li>
+        {d.environment && <li><span>Where it works</span>{d.environment}</li>}
+        {d.service && <li><span>Type of work</span>{d.service}</li>}
+        {d.status && <li><span>Status</span>{statusLabel[d.status]}</li>}
+      </ul>
+    </div>
+  </section>
 
-      <div class="case__body">
-        <div class="prose"><Content /></div>
+  <!-- Challenge → solution -->
+  {
+    (d.challenge || d.solution) && (
+      <section class="sec cs" data-scene>
+        <div class="wrap cs__in">
+          {d.challenge && (
+            <div class="cs__prob" data-in>
+              <p class="eyebrow">The challenge</p>
+              <p class="cs__quote">{d.challenge}</p>
+            </div>
+          )}
+          {d.solution && (
+            <div class="cs__sol card" data-in style="--d:2">
+              <p class="eyebrow">What we built</p>
+              <p class="cs__intro">{d.solution.intro}</p>
+              {d.solution.points.length > 0 && (
+                <ol class="cs__pts">
+                  {d.solution.points.map((p, i) => (
+                    <li>
+                      <span>{pad(i)}</span>
+                      {p}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Key features -->
+  {
+    d.features.length > 0 && (
+      <section class="sec sec--white ft" data-scene>
+        <div class="wrap">
+          <div class="sec__head sec__head--center">
+            <p class="eyebrow" data-in>Key features</p>
+            <h2 class="h2" data-in style="--d:1">What it does.</h2>
+          </div>
+          <ul class="ft__grid">
+            {d.features.map((f, i) => (
+              <li data-in style={`--d:${(i % 4) + 2}`}>
+                <span class="ft__ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                </span>
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- The write-up, with project details beside it -->
+  <section class="sec story" data-scene>
+    <div class="wrap story__in">
+      <div class="story__body">
+        <p class="eyebrow" data-in>The project</p>
+        <div class="prose" data-in style="--d:1"><Content /></div>
 
         {
           d.owned && (
-            <figure class="owned">
-              <figcaption class="label">What we built</figcaption>
+            <figure class="owned" data-in style="--d:2">
+              <figcaption>What we built, from sensor to cloud</figcaption>
               <ol>
                 {chain.map((c) => (
                   <li class:list={{ on: d.owned!.includes(c) }}>
@@ -103,114 +152,794 @@ const schema = [
             </figure>
           )
         }
+      </div>
 
+      <aside class="spec card" data-in style="--d:2">
+        <p class="spec__t">Project details</p>
+        <dl>
+          <div><dt>Sector</dt><dd>{d.sector}</dd></div>
+          {d.environment && <div><dt>Environment</dt><dd>{d.environment}</dd></div>}
+          <div><dt>Status</dt><dd>{d.status ? statusLabel[d.status] : <span class="tbc">To confirm</span>}</dd></div>
+          <div><dt>Our scope</dt><dd>{d.scope ?? <span class="tbc">To confirm</span>}</dd></div>
+          {d.client && <div><dt>Client</dt><dd>{d.client}</dd></div>}
+          {d.year && <div><dt>Year</dt><dd>{d.year}</dd></div>}
+          {d.duration && <div><dt>Duration</dt><dd>{d.duration}</dd></div>}
+          {d.team && <div><dt>Team</dt><dd>{d.team}</dd></div>}
+        </dl>
         {
-          d.results.length > 0 && (
-            <ul class="results">
-              {d.results.map((r) => (
-                <li>
-                  <span class="results__v">{r.value}</span>
+          d.parts.length > 0 && (
+            <>
+              <p class="spec__k">Hardware</p>
+              <div class="pills">{d.parts.map((p) => <span class="pill">{p}</span>)}</div>
+            </>
+          )
+        }
+        {
+          d.stack.length > 0 && (
+            <>
+              <p class="spec__k">Software</p>
+              <div class="pills">{d.stack.map((p) => <span class="pill">{p}</span>)}</div>
+            </>
+          )
+        }
+        {
+          used.length > 0 && (
+            <>
+              <p class="spec__k">Services used</p>
+              <ul class="spec__svc">
+                {used.map((s) => (
+                  <li>
+                    <a href={`/services/${s.slug}/`}>
+                      {s.name} <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+        <a class="btn btn--signal btn--round spec__cta" href="/contact/">Discuss a similar build</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Approach and phases as a gantt -->
+  {
+    (d.approach || bars.length > 0) && (
+      <section class="sec sec--white gt" data-scene>
+        <div class="wrap">
+          <div class="sec__head">
+            <p class="eyebrow" data-in>How we ran it</p>
+            <h2 class="h2" data-in style="--d:1">Approach and timeline.</h2>
+            {d.approach && <p data-in style="--d:2">{d.approach}</p>}
+          </div>
+          {bars.length > 0 && (
+            <ol class="gt__chart" data-in style="--d:3">
+              {bars.map((b, i) => (
+                <li style={`--from:${b.from}%;--size:${b.size}%;--i:${i}`}>
+                  <span class="gt__name">
+                    <b>{pad(i)}</b> {b.phase}
+                  </span>
+                  <span class="gt__track">
+                    <span class="gt__bar">{b.duration}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Gallery with a lightbox -->
+  {
+    d.gallery.length > 0 && (
+      <section class="sec gl" data-scene>
+        <div class="wrap">
+          <div class="sec__head">
+            <p class="eyebrow" data-in>Gallery</p>
+            <h2 class="h2" data-in style="--d:1">From the project.</h2>
+          </div>
+          <ul class="gl__grid" data-gallery>
+            {d.gallery.map((g, i) => (
+              <li data-in style={`--d:${i + 2}`}>
+                <button type="button" class="gl__btn img-zoom" data-full={g.src} data-alt={g.alt} data-cap={g.caption ?? ''} aria-label={`Enlarge: ${g.alt}`}>
+                  <img src={g.src} alt="" loading="lazy" decoding="async" />
+                  <span class="gl__zoom" aria-hidden="true">+</span>
+                </button>
+                {g.caption && <p class="gl__cap">{g.caption}</p>}
+              </li>
+            ))}
+          </ul>
+          <dialog class="lb" aria-label="Image viewer" data-lb>
+            <img alt="" />
+            <p />
+            <button type="button" class="lb__x" aria-label="Close">×</button>
+          </dialog>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Outcomes -->
+  {
+    (d.outcomes.length > 0 || d.results.length > 0) && (
+      <section class="sec sec--deep on-deep oc" data-scene>
+        <div class="wrap">
+          <div class="sec__head">
+            <p class="eyebrow" data-in>Outcome</p>
+            <h2 class="h2" data-in style="--d:1">What it changed.</h2>
+          </div>
+          {d.results.length > 0 && (
+            <ul class="oc__nums">
+              {d.results.map((r, i) => (
+                <li data-in style={`--d:${i + 2}`}>
+                  <b>{r.value}</b>
                   <span>{r.what}</span>
-                  {r.how && <span class="label">{r.how}</span>}
+                  {r.how && <small>{r.how}</small>}
                 </li>
               ))}
             </ul>
-          )
-        }
-
-        <div class="case__cta">
-          <a class="btn" href="/contact/">Discuss a similar build <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost" href={`/work/${next.id}/`}>Next: {next.data.title}</a>
+          )}
+          <ul class="oc__list">
+            {d.outcomes.map((o, i) => (
+              <li data-in style={`--d:${i + 2}`}>
+                <span class="oc__n">{pad(i)}</span>
+                {o}
+              </li>
+            ))}
+          </ul>
+          {d.why.length > 0 && (
+            <div class="oc__why" data-in style="--d:5">
+              <p>Why this client chose Ramora</p>
+              <div class="pills">
+                {d.why.map((w) => (
+                  <span class="pill">{w}</span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      </section>
+    )
+  }
+
+  <!-- Next project -->
+  <section class="sec nx" data-scene>
+    <div class="wrap">
+      <a class="nx__card" href={`/work/${next.id}/`} data-in>
+        <div class="nx__img">
+          {next.data.image ? <img src={next.data.image.src} alt="" loading="lazy" decoding="async" /> : <div class="nx__art"><ProjectArt slug={next.id} /></div>}
+        </div>
+        <div class="nx__txt">
+          <p class="eyebrow">Next case study</p>
+          <h2 class="h2">{next.data.title}</h2>
+          <p>{next.data.line}</p>
+          <span class="nx__go">Read it <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
     </div>
   </section>
+
+  <CtaBand
+    title="Building something similar?"
+    text="Tell us where it has to work and what it has to do. We will tell you how we would build it, and what we learned last time."
+    image={{ src: '/img/animated/developer-activity-rafiki.webp', alt: 'Illustration of a developer at work' }}
+  />
 </Base>
 
+<script>
+  // Lightbox on the native <dialog>: Esc and the close button work by default; click outside closes.
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((list) => {
+    const lb = list.parentElement!.querySelector<HTMLDialogElement>('[data-lb]')!;
+    const img = lb.querySelector('img')!;
+    const cap = lb.querySelector('p')!;
+    list.querySelectorAll<HTMLButtonElement>('[data-full]').forEach((b) =>
+      b.addEventListener('click', () => {
+        img.src = b.dataset.full!;
+        img.alt = b.dataset.alt!;
+        cap.textContent = b.dataset.cap!;
+        lb.showModal();
+      }),
+    );
+    lb.querySelector('.lb__x')!.addEventListener('click', () => lb.close());
+    lb.addEventListener('click', (e) => e.target === lb && lb.close());
+  });
+</script>
+
 <style>
-  .case {
-    padding-block: var(--s-7) var(--s-9);
-    border-top: 1px solid var(--ink);
+  /* hero */
+  .ch {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(46rem, 88svh);
+    overflow: hidden;
+    background: var(--deep);
+    color: var(--on-deep);
+    isolation: isolate;
   }
-  .case__grid {
+  .ch__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ch--art {
+    background-image:
+      radial-gradient(circle at 75% 30%, rgb(255 106 31 / 0.16), transparent 40%),
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: auto, 56px 56px, 56px 56px;
+  }
+  .ch__art {
+    position: absolute;
+    inset: 8% 4% 35% 42%;
+    z-index: -2;
+    color: var(--on-deep-muted);
+  }
+  .ch__art :global(svg) {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+  }
+  .ch__art :global(.a) {
+    stroke: var(--signal-bright);
+  }
+  .ch__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, var(--deep) 0%, rgb(0 1 31 / 0.85) 35%, rgb(0 1 31 / 0.2) 75%),
+      linear-gradient(90deg, rgb(0 1 31 / 0.7), transparent 70%);
+  }
+  .ch__in {
+    padding-block: var(--s-9) var(--s-8);
+  }
+  .ch__crumb {
+    display: flex;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
+  }
+  .ch__crumb a {
+    color: var(--signal-bright);
+  }
+  .ch h1 {
+    max-width: 13em;
+    margin-top: var(--s-4);
+    font-size: var(--t-2xl);
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 0.92;
+  }
+  .ch__lede {
+    max-width: 38em;
+    margin-top: var(--s-5);
+    font-size: var(--t-md);
+    color: rgb(255 255 255 / 0.85);
+  }
+  .ch__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-7);
+    padding: 0;
+    list-style: none;
+  }
+  .ch__facts li {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.7rem 1.1rem;
+    border-radius: var(--r);
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(8px);
+    font-weight: 700;
+  }
+  .ch__facts span {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ch__bg {
+      animation: kb 24s ease-out both;
+    }
+  }
+  @keyframes kb {
+    from {
+      transform: scale(1.12);
+    }
+  }
+
+  /* challenge → solution */
+  .cs__in {
     display: grid;
     gap: var(--s-7);
+    align-items: start;
   }
-  .case__info .label {
-    margin-bottom: var(--s-3);
+  .cs__quote {
+    margin-top: var(--s-4);
+    padding-left: var(--s-5);
+    border-left: 4px solid var(--signal);
+    font-size: var(--t-lg);
+    font-weight: 600;
+    line-height: 1.35;
   }
-  .case__art {
-    margin: 0 0 var(--s-6);
-    padding: var(--s-4);
-    border: 1px solid var(--ink);
+  .cs__sol {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-6);
   }
-  .case__art figcaption {
-    margin: var(--s-2) 0 0;
-  }
-  .case__body .prose {
+  .cs__intro {
+    color: var(--muted);
     font-size: var(--t-md);
-    line-height: 1.5;
+  }
+  .cs__pts {
+    display: grid;
+    gap: var(--s-3);
+    padding: 0;
+    list-style: none;
+  }
+  .cs__pts li {
+    display: flex;
+    gap: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--rule);
+  }
+  .cs__pts span {
+    flex: none;
+    padding-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    color: var(--signal-text);
+  }
+  @media (min-width: 56rem) {
+    .cs__in {
+      grid-template-columns: 1fr 1.15fr;
+      gap: var(--s-9);
+    }
+  }
+
+  /* features */
+  .ft__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .ft__grid li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-radius: var(--r);
+    background: var(--paper);
+    font-weight: 700;
+    transition:
+      transform 300ms var(--ease),
+      box-shadow 300ms var(--ease);
+  }
+  .ft__grid li:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+  .ft__ic {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--deep);
+  }
+  .ft__ic svg {
+    width: 1.1rem;
+    fill: none;
+    stroke: var(--signal-bright);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* story + spec */
+  .story__in {
+    display: grid;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .story .prose {
+    margin-top: var(--s-4);
   }
   .owned {
     margin: var(--s-7) 0 0;
   }
-  .owned ol {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    margin-top: var(--s-3);
-    border: 1px solid var(--ink);
-  }
-  .owned li {
-    padding: 0.8rem 0.4rem;
+  .owned figcaption {
+    margin-bottom: var(--s-3);
     font-family: var(--font-mono);
     font-size: var(--t-xs);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    text-align: center;
     color: var(--muted);
   }
-  .owned li + li {
-    border-left: 1px solid var(--ink);
-  }
-  .owned li.on {
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .results {
-    display: grid;
-    gap: var(--s-5);
-    margin-top: var(--s-7);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--ink);
-  }
-  .results li {
-    display: grid;
-    gap: 0.2rem;
-  }
-  .results__v {
-    font-size: var(--t-xl);
-    font-weight: 800;
-    font-stretch: 72%;
-    line-height: 1;
-  }
-  .case__cta {
+  .owned ol {
     display: flex;
     flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+  }
+  .owned li {
+    flex: 1 1 6rem;
+    padding: 0.8rem 1rem;
+    background: var(--white);
+    box-shadow: inset 0 0 0 1px var(--rule);
+    color: var(--muted);
+    font-weight: 700;
+    text-align: center;
+    text-transform: capitalize;
+  }
+  .owned li:first-child {
+    border-radius: var(--r) 0 0 var(--r);
+  }
+  .owned li:last-child {
+    border-radius: 0 var(--r) var(--r) 0;
+  }
+  .owned li.on {
+    background: var(--deep);
+    color: var(--on-deep);
+    box-shadow: inset 0 -3px 0 var(--signal-bright);
+  }
+  .spec {
+    display: grid;
     gap: var(--s-3);
-    margin-top: var(--s-8);
+    padding: var(--s-6);
+  }
+  .spec__t {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .spec dl {
+    margin: 0;
+  }
+  .spec dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .spec dt {
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+  .spec dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+  .tbc {
+    color: var(--muted);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .spec__k {
+    margin-top: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+  }
+  .spec__svc {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+  .spec__cta {
+    margin-top: var(--s-4);
+    justify-content: center;
   }
   @media (min-width: 60rem) {
-    .case__grid {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    .story__in {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
       gap: var(--s-9);
-      align-items: start;
     }
-    .case__info {
+    .spec {
       position: sticky;
-      top: 6rem;
+      top: calc(var(--hdr, 4rem) + 1.5rem);
     }
-    .results {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* gantt */
+  .gt__chart {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background-color: var(--deep);
+    background-image: linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 10% 100%;
+    color: var(--on-deep);
+    list-style: none;
+  }
+  .gt__chart li {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .gt__name {
+    font-weight: 700;
+  }
+  .gt__name b {
+    margin-right: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    color: var(--signal-bright);
+  }
+  .gt__track {
+    position: relative;
+    height: 2.2rem;
+  }
+  .gt__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--from);
+    width: var(--size);
+    display: flex;
+    align-items: center;
+    padding-inline: 0.75rem;
+    overflow: hidden;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--signal), var(--signal-bright));
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    white-space: nowrap;
+    transform-origin: left;
+    transition: transform 900ms var(--ease) calc(var(--i) * 280ms + 300ms);
+  }
+  :global(.js) .gt:not(.is-in) .gt__bar {
+    transform: scaleX(0);
+  }
+  @media (min-width: 56rem) {
+    .gt__chart li {
+      grid-template-columns: 16rem 1fr;
+      align-items: center;
+    }
+  }
+
+  /* gallery */
+  .gl__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .gl__btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: var(--deep);
+    cursor: zoom-in;
+  }
+  .gl__btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gl__zoom {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--signal);
+    color: #fff;
+    font-size: 1.5rem;
+    transition: transform 300ms var(--ease);
+  }
+  .gl__btn:hover .gl__zoom {
+    transform: rotate(90deg) scale(1.1);
+  }
+  .gl__cap {
+    margin-top: var(--s-2);
+    color: var(--muted);
+    font-size: var(--t-sm);
+  }
+  .lb {
+    max-width: min(92vw, 80rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: var(--deep);
+    color: var(--on-deep);
+  }
+  .lb::backdrop {
+    background: rgb(0 1 31 / 0.85);
+    backdrop-filter: blur(4px);
+  }
+  .lb img {
+    display: block;
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+  }
+  .lb p {
+    padding: var(--s-3) var(--s-5);
+    color: var(--on-deep-muted);
+  }
+  .lb p:empty {
+    display: none;
+  }
+  .lb__x {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.6rem;
+    height: 2.6rem;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--deep);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* outcomes */
+  .oc__nums {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--s-5);
+    margin-bottom: var(--s-7);
+    padding: 0;
+    list-style: none;
+  }
+  .oc__nums li {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .oc__nums b {
+    font-size: var(--t-2xl);
+    font-weight: 800;
+    font-stretch: 68%;
+    line-height: 1;
+    color: var(--signal-bright);
+  }
+  .oc__nums small {
+    color: var(--on-deep-muted);
+  }
+  .oc__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .oc__list li {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background: var(--deep-raised);
+    box-shadow: inset 0 0 0 1px var(--deep-rule);
+    font-size: var(--t-md);
+    font-weight: 700;
+  }
+  .oc__n {
+    font-size: 2.5rem;
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--signal-bright);
+  }
+  .oc__why {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+    margin-top: var(--s-7);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--deep-rule);
+  }
+  .oc__why > p {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
+  }
+
+  /* next */
+  .nx__card {
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 400ms var(--ease);
+  }
+  .nx__card:hover {
+    box-shadow: var(--shadow-up);
+  }
+  .nx__img {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--deep);
+  }
+  .nx__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease);
+  }
+  .nx__card:hover .nx__img img {
+    transform: scale(1.05);
+  }
+  .nx__art {
+    height: 100%;
+    padding: 10%;
+    color: var(--on-deep-muted);
+  }
+  .nx__art :global(svg) {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .nx__art :global(.a) {
+    stroke: var(--signal-bright);
+  }
+  .nx__txt {
+    display: grid;
+    gap: var(--s-3);
+    align-content: center;
+    padding: var(--s-7);
+  }
+  .nx__txt > p:not(.eyebrow) {
+    color: var(--muted);
+  }
+  .nx__go {
+    font-weight: 700;
+    color: var(--signal-text);
+  }
+  @media (min-width: 56rem) {
+    .nx__card {
+      grid-template-columns: 1.2fr 1fr;
+    }
+    .nx__img {
+      aspect-ratio: auto;
+      min-height: 22rem;
     }
   }
 </style>

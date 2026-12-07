@@ -26,14 +26,14 @@ const steps = 3;
           {
             work.map((entry, i) => (
               <li>
-                <a class="card" href={`/work/${entry.id}/`}>
-                  <span class="card__art">
-                    <span class="label card__n">{String(i + 1).padStart(2, '0')}</span>
+                <a class="rcard" href={`/work/${entry.id}/`}>
+                  <span class="rcard__art">
+                    <span class="label rcard__n">{String(i + 1).padStart(2, '0')}</span>
                     <ProjectArt slug={entry.id} />
                   </span>
                   <span class="label">{entry.data.sector}</span>
-                  <span class="card__title">{entry.data.title}</span>
-                  <span class="card__line">{entry.data.line}</span>
+                  <span class="rcard__title">{entry.data.title}</span>
+                  <span class="rcard__line">{entry.data.line}</span>
                 </a>
               </li>
             ))
@@ -89,7 +89,7 @@ const steps = 3;
   .reel__track li {
     scroll-snap-align: start;
   }
-  .card {
+  .rcard {
     display: grid;
     align-content: start;
     gap: var(--s-2);
@@ -97,7 +97,7 @@ const steps = 3;
     color: var(--on-deep);
     text-decoration: none;
   }
-  .card__art {
+  .rcard__art {
     position: relative;
     display: block;
     margin-bottom: var(--s-3);
@@ -110,23 +110,23 @@ const steps = 3;
       color 350ms var(--ease),
       transform 500ms var(--ease);
   }
-  .card__n {
+  .rcard__n {
     position: absolute;
     top: var(--s-3);
     left: var(--s-3);
   }
-  .card__title {
+  .rcard__title {
     font-size: var(--t-md);
     font-weight: 700;
     font-stretch: 80%;
     line-height: 1.1;
   }
-  .card__line {
+  .rcard__line {
     font-size: var(--t-sm);
     color: var(--on-deep-muted);
   }
-  .card:hover .card__art,
-  .card:focus-visible .card__art {
+  .rcard:hover .rcard__art,
+  .rcard:focus-visible .rcard__art {
     border-color: var(--on-deep);
     color: var(--on-deep);
     transform: translateY(-6px);
@@ -166,7 +166,7 @@ const steps = 3;
     }
     :global(.js) .reel__track {
       padding-right: 0;
-      /* slides from its first card to its last across the pinned scroll */
+      /* slides from its first rcard to its last across the pinned scroll */
       transform: translateX(calc(var(--p, 0) * (100cqw - 100%)));
     }
     :global(.js) .reel__bar {

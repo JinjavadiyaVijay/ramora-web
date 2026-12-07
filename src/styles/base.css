@@ -580,3 +580,8 @@ body:has(.ctab) .ftr__top,
 body:has(.contact-sec) .ftr__top {
   display: none;
 }
+
+/* an author display rule must never un-hide a [hidden] element */
+[hidden] {
+  display: none !important;
+}

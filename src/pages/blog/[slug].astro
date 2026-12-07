@@ -172,6 +172,7 @@ const schema = [
 
   .art__in {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* stops a wide table or code block widening the page */
     gap: var(--s-7);
     align-items: start;
   }

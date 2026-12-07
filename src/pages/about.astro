@@ -17,11 +17,12 @@ const why = [
 ];
 const software = services.filter((s) => s.side === 'software');
 const device = services.filter((s) => s.side !== 'software');
+const dev = import.meta.env.DEV; // owner to-dos are visible while developing only
 ---
 
 <Base
-  title="About Ramora Technologies | Software and Device Engineering in Rajkot, India"
-  description="Ramora Technologies is an engineering company in Rajkot, India, building web platforms, mobile apps, AI features, firmware and connected devices for product companies worldwide."
+  title="About Ramora Technologies | Engineering Team in Rajkot, India"
+  description="Ramora Technologies is an engineering company in Rajkot, India. We build web platforms, mobile apps, AI features, firmware and connected devices."
 >
   <!-- Hero: the logo's remora gliding through a field of signal rings -->
   <section class="ah on-deep" data-scene>
@@ -171,16 +172,17 @@ const device = services.filter((s) => s.side !== 'software');
       </div>
       <dl class="card co__card" data-in style="--d:2">
         <div><dt>Legal name</dt><dd>{site.legalName}</dd></div>
-        <div><dt>Founded</dt><dd><span class="tbc">To confirm: year</span></dd></div>
-        <div><dt>Team</dt><dd><span class="tbc">To confirm: number of engineers</span></dd></div>
-        <div><dt>In-house</dt><dd>Web, mobile, AI, firmware, Bluetooth LE, cloud <span class="tbc">To confirm: PCB design</span></dd></div>
+        {dev && <div><dt>Founded</dt><dd><span class="tbc">To confirm: year</span></dd></div>}
+        {dev && <div><dt>Team</dt><dd><span class="tbc">To confirm: number of engineers</span></dd></div>}
+        <div><dt>In-house</dt><dd>Web, mobile, AI, firmware, Bluetooth LE, cloud {dev && <span class="tbc">To confirm: PCB design</span>}</dd></div>
         <div><dt>Office</dt><dd>{site.address.line1}, {site.address.city}, {site.address.region} {site.address.postcode}, {site.address.country}</dd></div>
         <div><dt>Contact</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a> · {site.phone}</dd></div>
       </dl>
     </div>
   </section>
 
-  <!-- Placeholders the owner still has to fill -->
+  <!-- Placeholders the owner still has to fill: shown in dev only -->
+  {dev && (
   <section class="sec todo-sec" data-scene>
     <div class="wrap todo-sec__in">
       <div class="todo">
@@ -193,6 +195,7 @@ const device = services.filter((s) => s.side !== 'software');
       </div>
     </div>
   </section>
+  )}
 
   <CtaBand
     title="Work with a team that builds both sides."

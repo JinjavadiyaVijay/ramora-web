@@ -42,6 +42,7 @@ const schema = [
     ],
   },
 ];
+const dev = import.meta.env.DEV; // unconfirmed facts are flagged while developing, hidden when built
 ---
 
 <Base title={`${d.title} | Ramora case study`} description={d.line} schema={schema} ogType="article">
@@ -159,8 +160,8 @@ const schema = [
         <dl>
           <div><dt>Sector</dt><dd>{d.sector}</dd></div>
           {d.environment && <div><dt>Environment</dt><dd>{d.environment}</dd></div>}
-          <div><dt>Status</dt><dd>{d.status ? statusLabel[d.status] : <span class="tbc">To confirm</span>}</dd></div>
-          <div><dt>Our scope</dt><dd>{d.scope ?? <span class="tbc">To confirm</span>}</dd></div>
+          {(d.status || dev) && <div><dt>Status</dt><dd>{d.status ? statusLabel[d.status] : <span class="tbc">To confirm</span>}</dd></div>}
+          {(d.scope || dev) && <div><dt>Our scope</dt><dd>{d.scope ?? <span class="tbc">To confirm</span>}</dd></div>}
           {d.client && <div><dt>Client</dt><dd>{d.client}</dd></div>}
           {d.year && <div><dt>Year</dt><dd>{d.year}</dd></div>}
           {d.duration && <div><dt>Duration</dt><dd>{d.duration}</dd></div>}
@@ -413,6 +414,8 @@ const schema = [
     color: var(--on-deep-muted);
   }
   .ch__crumb a {
+    display: inline-block;
+    padding-block: 0.35rem;
     color: var(--signal-bright);
   }
   .ch h1 {

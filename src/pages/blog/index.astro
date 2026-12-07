@@ -9,7 +9,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 
 const minutes = (body = '') => Math.max(1, Math.round(body.split(/\s+/).length / 220));
 const fallback = { src: '/img/animated/developer-activity-rafiki.webp', alt: '' };
 const kinds = ['Engineering note', 'Project story', 'Company'];
-// Topics we intend to write about; shown so a near-empty blog still tells visitors what to expect.
+const dev = import.meta.env.DEV;
+// Topics we intend to write about. Shown while developing only: nothing is promised on the live site.
 const upcoming = [
   { t: 'Bluetooth on iOS and Android: what differs', k: 'Engineering note' },
   { t: 'Safe firmware updates over the air', k: 'Engineering note' },
@@ -63,6 +64,7 @@ const upcoming = [
     )
   }
 
+  {(rest.length > 0 || dev) && (
   <section class="sec sec--white more" data-scene>
     <div class="wrap">
       <div class="sec__head">
@@ -87,7 +89,8 @@ const upcoming = [
           ))
         }
         {
-          rest.length < 3 &&
+          dev &&
+            rest.length < 3 &&
             upcoming.slice(0, 3 - rest.length).map((u, i) => (
               <li class="pc pc--soon" data-in style={`--d:${i + 2}`}>
                 <div class="pc__soon" aria-hidden="true">
@@ -103,6 +106,7 @@ const upcoming = [
       </ul>
     </div>
   </section>
+  )}
 
   <CtaBand
     title="Stuck on something we have written about?"

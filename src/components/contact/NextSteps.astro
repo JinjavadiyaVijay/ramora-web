@@ -24,7 +24,7 @@ const steps = [
             </span>
             <h3>{s.t}</h3>
             <p>{s.d}</p>
-            {s.tbc && <span class="tbc">{s.tbc}</span>}
+            {s.tbc && import.meta.env.DEV && <span class="tbc">{s.tbc}</span>}
           </li>
         ))
       }

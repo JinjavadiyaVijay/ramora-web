@@ -1,39 +1,71 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import Section from '../components/Section.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
 
 const steps = [
   {
     name: 'Requirements',
-    text: 'We start by writing down what the device must do, where it will live, and how long it has to run. Early conversations are welcome: you do not need a finished specification to talk to us.',
+    text: 'We write down what the product must do, who uses it, where it lives and how long it has to run. You do not need a finished specification to start.',
     out: 'A written scope you can check us against',
+    icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5',
   },
   {
     name: 'Plan',
     text: 'Scope, timeline and cost, broken into milestones. You see the whole plan before anything is built.',
     out: 'A milestone plan with a cost for each stage',
+    icon: 'M4 6h10M4 12h16M4 18h7M17 4v4M20 16v4',
   },
   {
     name: 'Prototype',
-    text: 'The riskiest questions are answered first, on real hardware: will the radio reach, will the battery last, will the sensor read true.',
-    out: 'A working prototype on the bench',
+    text: 'The riskiest questions are answered first, on a working build: will the radio reach, will the battery last, will users get it.',
+    out: 'A working prototype you can try',
+    icon: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
   },
   {
     name: 'Build',
-    text: 'Hardware, firmware, app and cloud are developed side by side by people who talk to each other every day.',
+    text: 'Hardware, firmware, app, web and cloud are developed side by side, by people who talk to each other every day.',
     out: 'Builds you can try, every milestone',
+    icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
   },
   {
-    name: 'Field test',
-    text: 'The device is used where it will actually live. What the field teaches us goes back into the design.',
+    name: 'Test in the field',
+    text: 'The product is used where it will actually live, by the people who will use it. What we learn goes back into the design.',
     out: 'A product proven outside the lab',
+    icon: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   },
   {
     name: 'Handover',
-    text: 'Everything is transferred to you, in a state another engineer could pick up.',
+    text: 'Everything is transferred to you, in a state another engineer could pick up without us.',
     out: 'Source, design files, documentation and IP',
+    icon: 'M4 12l5 5L20 6',
   },
+];
+
+const rhythm = [
+  { when: 'Every week', what: 'An update call: what was done, what is next, what is in the way.' },
+  { when: 'Every milestone', what: 'A report against the plan, and a build you can try.' },
+  { when: 'Any time', what: 'A shared project board (Jira, Notion or Trello) with real commits and builds as they happen.' },
+  { when: 'Payment', what: 'Per milestone. You pay for a stage when that stage is delivered.' },
+];
+
+const tree = [
+  { path: 'your-product/', note: '', depth: 0 },
+  { path: 'firmware/', note: 'source, build scripts, bootloader', depth: 1 },
+  { path: 'app/', note: 'iOS and Android', depth: 1 },
+  { path: 'web/', note: 'dashboard and admin', depth: 1 },
+  { path: 'cloud/', note: 'infrastructure as code', depth: 1 },
+  { path: 'hardware/', note: 'schematics, PCB, BOM', depth: 1 },
+  { path: 'docs/', note: 'how it works, how to update it', depth: 1 },
+  { path: 'OWNERSHIP.md', note: 'IP: 100% yours', depth: 1, key: true },
+];
+
+const own = [
+  { t: 'Source code', d: 'Firmware, mobile app, web and cloud code, in your repository.' },
+  { t: 'Hardware', d: 'Schematics and PCB design files, ready for any manufacturer.' },
+  { t: 'Documentation', d: 'How it works, how to build it, how to update it.' },
+  { t: 'Intellectual property', d: 'Yours, transferred in full when the project completes.' },
+  { t: 'Confidentiality', d: 'NDA signed before we start, on request.' },
 ];
 ---
 
@@ -41,98 +73,637 @@ const steps = [
   title="How We Work: Process, Reporting and IP | Ramora"
   description="How a project with Ramora runs: written scope, milestone plan, weekly update calls, shared project boards, NDA, and full transfer of source code, design files and IP."
 >
-  <PageHead
+  <PageHero
     label="How we work"
     title="No surprises, in either direction."
-    lede="Handing a hardware product to an outside team is a risk. This page is how we reduce it: what happens at each step, what you see while we work, and what you own at the end."
+    lede="Handing a product to an outside team is a risk. This page is how we reduce it: what happens at each step, what you see while we work, and what you own at the end."
+    tags={steps.map((s) => s.name)}
+  >
+    <a class="btn btn--signal btn--round" href="#steps">See the steps <span class="arrow" aria-hidden="true">↓</span></a>
+    <a class="btn btn--ghost btn--round" href="/contact/">Start a project</a>
+    <div slot="art" class="mt">
+      <div class="mt__bar"><i></i><i></i><i></i><span>milestones · example-project</span></div>
+      <ol class="mt__list">
+        {
+          steps.map((s, i) => (
+            <li style={`--i:${i}`}>
+              <span class="mt__n">0{i + 1}</span>
+              <span class="mt__name">{s.name}</span>
+              <span class="mt__track"><span class="mt__fill" /></span>
+              <span class="mt__st" />
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt__foot"><span class="mt__dot"></span> Milestone 4 of 6 · build ready to try</p>
+    </div>
+  </PageHero>
+
+  <!-- 1. The journey: cards alternate along a line that fills -->
+  <section class="sec jr" id="steps" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>The steps</p>
+        <h2 class="h2" data-in style="--d:1">Six steps. Each ends with something in your hands.</h2>
+      </div>
+      <ol class="jr__list">
+        {
+          steps.map((s, i) => (
+            <li class="jr__item" data-in>
+              <span class="jr__dot" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d={s.icon} />
+                </svg>
+              </span>
+              <article class="jr__card card">
+                <span class="jr__n">Step 0{i + 1}</span>
+                <h3>{s.name}</h3>
+                <p>{s.text}</p>
+                <p class="jr__out">
+                  <span>You receive</span>
+                  {s.out}
+                </p>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2. What you see while we work: a project board beside the rhythm -->
+  <section class="sec sec--white vis" data-scene>
+    <div class="wrap vis__in">
+      <div class="kb" aria-hidden="true" data-in>
+        <div class="kb__top"><b>Project board</b><span>Sprint 6 · shared with you</span></div>
+        <div class="kb__cols">
+          <div class="kb__col">
+            <p>To do</p>
+            <span class="kb__card"><i class="t-fw"></i>OTA rollback test</span>
+            <span class="kb__card"><i class="t-web"></i>Export to CSV</span>
+          </div>
+          <div class="kb__col">
+            <p>In progress</p>
+            <span class="kb__card kb__card--move"><i class="t-app"></i>Pairing retry on Android</span>
+            <span class="kb__card"><i class="t-ai"></i>Anomaly alert model</span>
+          </div>
+          <div class="kb__col">
+            <p>Done</p>
+            <span class="kb__card kb__card--done"><i class="t-fw"></i>Sleep current 4 µA</span>
+            <span class="kb__card kb__card--done"><i class="t-web"></i>Live map view</span>
+            <span class="kb__card kb__card--done kb__card--land"><i class="t-app"></i>Pairing retry on Android</span>
+          </div>
+        </div>
+        <div class="kb__legend"><i class="t-fw"></i>Firmware <i class="t-app"></i>App <i class="t-web"></i>Web <i class="t-ai"></i>AI</div>
+      </div>
+      <div>
+        <div class="sec__head">
+          <p class="eyebrow" data-in>While we work</p>
+          <h2 class="h2" data-in style="--d:1">You see the work, not just status reports.</h2>
+        </div>
+        <ul class="rh">
+          {
+            rhythm.map((r, i) => (
+              <li data-in style={`--d:${i + 2}`}>
+                <b>{r.when}</b>
+                <span>{r.what}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Handover: the repository you get -->
+  <section class="sec sec--deep on-deep ho" data-scene>
+    <div class="wrap ho__in">
+      <div>
+        <div class="sec__head">
+          <p class="eyebrow" data-in>Handover</p>
+          <h2 class="h2" data-in style="--d:1">What you own when we finish.</h2>
+        </div>
+        <ul class="ho__own">
+          {
+            own.map((o, i) => (
+              <li data-in style={`--d:${i + 2}`}>
+                <b>{o.t}</b>
+                <span>{o.d}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="term" aria-label="Example of the repository handed over" role="img" data-in style="--d:2">
+        <div class="term__bar"><i></i><i></i><i></i><span>handover</span></div>
+        <pre class="term__body"><span class="term__cmd">$ tree your-product --handover</span>
+{tree.map((t, i) => (
+  <span class:list={['term__ln', { 'term__ln--key': t.key }]} style={`--i:${i}`}>{t.depth ? (i === tree.length - 1 ? '└── ' : '├── ') : ''}<b>{t.path}</b>{t.note && <em>  # {t.note}</em>}
+</span>
+))}<span class="term__ln term__ok" style={`--i:${tree.length}`}>✓ transferred to your organisation</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. After launch -->
+  <section class="sec al" data-scene>
+    <div class="wrap al__in">
+      <div class="al__art" data-in>
+        <img src="/img/progress-overview-cuate.webp" alt="Illustration of a person reviewing progress charts" loading="lazy" decoding="async" />
+      </div>
+      <div>
+        <div class="sec__head">
+          <p class="eyebrow" data-in>Afterwards</p>
+          <h2 class="h2" data-in style="--d:1">Products keep changing after they ship.</h2>
+          <p data-in style="--d:2">
+            We stay available for support, upgrades, performance work and scaling as your users and your fleet grow, under a maintenance
+            agreement or as needed.
+          </p>
+        </div>
+        <div class="pills" data-in style="--d:3">
+          <span class="pill">Bug fixes and support</span>
+          <span class="pill">Firmware updates over the air</span>
+          <span class="pill">App store releases</span>
+          <span class="pill">Performance work</span>
+          <span class="pill">Cloud scaling</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Start with a conversation, not a contract."
+    text="Tell us about the product. The first step is a written scope you can check us against."
+    image={{ src: '/img/performance-overview-bro.webp', alt: 'Illustration of two people reviewing a dashboard' }}
   />
-
-  <Section n="01" label="The steps" title="Six steps. Each one ends with something in your hands.">
-    <ol class="steps">
-      {
-        steps.map((s, i) => (
-          <li>
-            <span class="label steps__n">{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <h3>{s.name}</h3>
-              <p>{s.text}</p>
-            </div>
-            <p class="steps__out"><span class="label">You receive</span>{s.out}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </Section>
-
-  <Section n="02" label="While we work" title="What you see during the build.">
-    <table class="spec">
-      <tbody>
-        <tr><th scope="row">Every week</th><td>An update call: what was done, what is next, what is in the way.</td></tr>
-        <tr><th scope="row">Every milestone</th><td>A report against the plan, and a build you can try.</td></tr>
-        <tr><th scope="row">Any time</th><td>A shared project board (Jira, Notion or Trello), with real commits and builds visible as they happen.</td></tr>
-        <tr><th scope="row">Payment</th><td>Per milestone. You pay for a stage when that stage is delivered.</td></tr>
-      </tbody>
-    </table>
-  </Section>
-
-  <Section n="03" label="Handover" title="What you own when we finish.">
-    <table class="spec">
-      <tbody>
-        <tr><th scope="row">Source code</th><td>Firmware, mobile app, web and cloud code, in your repository.</td></tr>
-        <tr><th scope="row">Hardware</th><td>Schematics and PCB design files, ready for any manufacturer.</td></tr>
-        <tr><th scope="row">Documentation</th><td>How it works, how to build it, how to update it.</td></tr>
-        <tr><th scope="row">Intellectual property</th><td>100% yours. Transferred in full when the project completes.</td></tr>
-        <tr><th scope="row">Confidentiality</th><td>NDA signed before we start, on request.</td></tr>
-      </tbody>
-    </table>
-  </Section>
-
-  <Section n="04" label="Afterwards" title="After launch.">
-    <p class="lede">
-      Products keep changing after they ship. We stay available for support, firmware upgrades, performance work and
-      scaling the cloud side as your fleet grows, under a maintenance agreement or as needed.
-    </p>
-    <p class="after"><a class="btn" href="/contact/">Start a conversation <span class="arrow" aria-hidden="true">→</span></a></p>
-  </Section>
 </Base>
 
 <style>
-  .steps {
-    border-top: 1px solid var(--ink);
+  /* hero art: a milestone tracker */
+  .mt {
+    display: grid;
+    align-content: center;
+    gap: var(--s-4);
+    height: 100%;
+    padding: var(--s-5);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    color: var(--on-deep-muted);
   }
-  .steps li {
+  .mt__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .mt__bar i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--deep-rule);
+  }
+  .mt__bar span {
+    margin-left: 0.5rem;
+  }
+  .mt__list {
+    display: grid;
+    gap: 0.7rem;
+    padding: 0;
+    list-style: none;
+  }
+  .mt__list li {
+    display: grid;
+    grid-template-columns: 1.6rem 8.5rem 1fr 1.2rem;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .mt__name {
+    color: var(--on-deep);
+  }
+  .mt__track {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--deep-rule);
+  }
+  .mt__fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--signal), var(--signal-bright));
+    transform-origin: left;
+    transform: scaleX(var(--to, 0));
+  }
+  .mt__list li:nth-child(-n + 3) { --to: 1; }
+  .mt__list li:nth-child(4) { --to: 0.65; }
+  .mt__st {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--deep-rule);
+  }
+  .mt__list li:nth-child(-n + 3) .mt__st {
+    background: var(--signal-bright);
+    box-shadow: none;
+  }
+  .mt__list li:nth-child(4) .mt__st {
+    box-shadow: inset 0 0 0 1.5px var(--signal-bright);
+  }
+  .mt__foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--deep-rule);
+    color: var(--on-deep);
+  }
+  .mt__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #3ec77a;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .mt__fill {
+      animation: fill 1.2s var(--ease) both;
+      animation-delay: calc(var(--i) * 0.35s + 0.6s);
+    }
+    .mt__dot {
+      animation: blink 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  /* journey */
+  .jr__list {
+    position: relative;
+    display: grid;
+    gap: var(--s-6);
+    padding: 0;
+    list-style: none;
+  }
+  .jr__list::before,
+  .jr__list::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 1.5rem;
+    width: 2px;
+    background: var(--rule);
+  }
+  .jr__list::after {
+    background: linear-gradient(var(--signal), var(--signal-bright));
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 2.4s var(--ease) 300ms;
+  }
+  .jr.is-in .jr__list::after {
+    transform: none;
+  }
+  .jr__item {
+    position: relative;
+    padding-left: 4.25rem;
+  }
+  .jr__dot {
+    position: absolute;
+    left: 0;
+    top: 1.25rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--deep);
+    box-shadow: 0 0 0 6px var(--paper);
+  }
+  .jr__dot svg {
+    width: 1.3rem;
+    fill: none;
+    stroke: var(--signal-bright);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .jr__card {
     display: grid;
     gap: var(--s-3);
-    padding: var(--s-5) 0;
-    border-bottom: 1px solid var(--rule);
+    padding: var(--s-6);
   }
-  .steps__n {
-    color: var(--ink);
+  .jr__n {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal-text);
   }
-  .steps h3 {
-    margin-bottom: var(--s-2);
+  .jr__card h3 {
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+    line-height: 1;
   }
-  .steps p {
+  .jr__card > p:not(.jr__out) {
     color: var(--muted);
-    max-width: 34em;
   }
-  .steps .steps__out {
+  .jr__out {
     display: grid;
-    gap: 0.25rem;
-    color: var(--ink);
-    font-weight: 600;
-    align-content: start;
+    gap: 0.2rem;
+    margin-top: var(--s-2);
+    padding: var(--s-3) var(--s-4);
+    border: 1.5px dashed var(--signal);
+    border-radius: var(--r);
+    background: rgb(232 80 10 / 0.05);
+    font-weight: 700;
   }
-  .after {
-    margin-top: var(--s-6);
+  .jr__out span {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+  }
+  @media (min-width: 56rem) {
+    .jr__list::before,
+    .jr__list::after {
+      left: 50%;
+      translate: -1px 0;
+    }
+    .jr__item {
+      width: 50%;
+      padding: 0 4rem 0 0;
+    }
+    .jr__item:nth-child(even) {
+      margin-left: 50%;
+      padding: 0 0 0 4rem;
+    }
+    .jr__item:nth-child(n + 2) {
+      margin-top: -5rem;
+    }
+    .jr__dot {
+      left: auto;
+      right: -1.5rem;
+    }
+    .jr__item:nth-child(even) .jr__dot {
+      right: auto;
+      left: -1.5rem;
+    }
+  }
+
+  /* visibility: kanban */
+  .vis__in {
+    display: grid;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .kb {
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--deep);
+    color: var(--on-deep);
+    box-shadow: var(--shadow-up);
+    font-size: var(--t-sm);
+  }
+  .kb__top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-4);
+  }
+  .kb__top span,
+  .kb__legend {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    color: var(--on-deep-muted);
+  }
+  .kb__cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-3);
+  }
+  .kb__col {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-height: 15rem;
+    padding: 0.6rem;
+    border-radius: 12px;
+    background: var(--deep-raised);
+  }
+  .kb__col p {
+    margin-bottom: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
+  }
+  .kb__card {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.6rem;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .kb__card--done {
+    opacity: 0.75;
+    text-decoration: line-through;
+    text-decoration-color: var(--muted);
+  }
+  .kb i {
+    flex: none;
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+  }
+  .t-fw { background: #ff6a1f; }
+  .t-app { background: #7c8cff; }
+  .t-web { background: #3ec7a0; }
+  .t-ai { background: #e8c547; }
+  .kb__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-top: var(--s-4);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kb__card--move {
+      animation: leave 8s var(--ease) infinite;
+    }
+    .kb__card--land {
+      animation: land 8s var(--ease) infinite;
+    }
+  }
+  @keyframes leave {
+    0%, 40% { opacity: 1; transform: none; }
+    55%, 90% { opacity: 0; transform: translateX(60%); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes land {
+    0%, 45% { opacity: 0; transform: translateX(-40%); }
+    60%, 90% { opacity: 0.75; transform: none; }
+    100% { opacity: 0; }
+  }
+  .rh {
+    display: grid;
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .rh li {
+    display: grid;
+    gap: 0.2rem;
+    padding: var(--s-4) var(--s-5);
+    border-left: 4px solid var(--signal);
+    border-radius: 0 var(--r) var(--r) 0;
+    background: var(--paper);
+  }
+  .rh b {
+    font-size: var(--t-md);
+  }
+  .rh span {
+    color: var(--muted);
   }
   @media (min-width: 60rem) {
-    .steps li {
-      grid-template-columns: 3rem minmax(0, 1.6fr) minmax(0, 1fr);
-      gap: var(--s-6);
+    .vis__in {
+      grid-template-columns: 1.15fr 1fr;
+      gap: var(--s-9);
     }
-    .steps__n {
-      padding-top: 0.5em;
+  }
+
+  /* handover terminal */
+  .ho__in {
+    display: grid;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .ho__own {
+    display: grid;
+    gap: var(--s-4);
+    padding: 0;
+    list-style: none;
+  }
+  .ho__own li {
+    display: grid;
+    gap: 0.2rem;
+    padding-left: 2rem;
+    background: no-repeat left 0.25rem / 1.2rem
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23ff6a1f'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .ho__own b {
+    font-size: var(--t-md);
+  }
+  .ho__own span {
+    color: var(--on-deep-muted);
+  }
+  .term {
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: #05062a;
+    box-shadow:
+      inset 0 0 0 1px var(--deep-rule),
+      0 30px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  .term__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--deep-rule);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    color: var(--on-deep-muted);
+  }
+  .term__bar i {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--deep-rule);
+  }
+  .term__bar i:first-child {
+    background: #ff5f57;
+  }
+  .term__bar span {
+    margin-left: 0.5rem;
+  }
+  .term__body {
+    margin: 0;
+    padding: var(--s-5);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    line-height: 1.9;
+    color: var(--on-deep-muted);
+    white-space: pre;
+  }
+  .term__cmd {
+    display: block;
+    color: var(--on-deep);
+  }
+  .term__ln b {
+    color: #9db4ff;
+    font-weight: 500;
+  }
+  .term__ln em {
+    color: #5e648f;
+    font-style: normal;
+  }
+  .term__ln--key b {
+    color: var(--signal-bright);
+  }
+  .term__ok {
+    display: block;
+    margin-top: 0.5rem;
+    color: #3ec77a;
+  }
+  .term__ln {
+    transition: opacity 300ms ease calc(var(--i) * 140ms + 400ms);
+  }
+  :global(.js) .ho:not(.is-in) .term__ln {
+    opacity: 0;
+  }
+  @media (min-width: 60rem) {
+    .ho__in {
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--s-9);
+    }
+  }
+
+  /* after launch */
+  .al__in {
+    display: grid;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .al__art {
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: radial-gradient(circle at 50% 55%, #fff 0 45%, #e9ecf6 80%);
+  }
+  .al__art img {
+    width: 100%;
+    mix-blend-mode: multiply;
+  }
+  @media (min-width: 56rem) {
+    .al__in {
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--s-9);
     }
   }
 </style>

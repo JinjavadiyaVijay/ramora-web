@@ -49,6 +49,7 @@ const blog = defineCollection({
     author: z.string().default('Ramora engineering'),
     kind: z.enum(['Engineering note', 'Project story', 'Company']).default('Engineering note'),
     draft: z.boolean().default(false),
+    image: z.object({ src: z.string(), alt: z.string() }).optional(), // cover for cards and the post header
   }),
 });
 

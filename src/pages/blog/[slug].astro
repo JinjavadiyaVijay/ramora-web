@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
 import { site } from '../../config/site';
 
 export async function getStaticPaths() {
@@ -9,8 +10,10 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
 const date = post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
 
 const schema = [
   {
@@ -26,51 +29,199 @@ const schema = [
 ---
 
 <Base title={`${post.data.title} | Ramora`} description={post.data.description} schema={schema} ogType="article">
-  <article class="article">
-    <div class="wrap">
-      <header>
-        <p class="label"><a href="/blog/">Blog</a> · {post.data.kind}</p>
-        <h1>{post.data.title}</h1>
-        <p class="label">{date} · {post.data.author}</p>
-      </header>
-      <div class="prose"><Content /></div>
-      <footer>
-        <a class="btn btn--ghost" href="/blog/"><span aria-hidden="true">←</span> All notes</a>
-        <a class="btn" href="/contact/">Talk to us about your device <span class="arrow" aria-hidden="true">→</span></a>
-      </footer>
+  <!-- Reading progress, only for this page -->
+  <div class="rp" aria-hidden="true"></div>
+
+  <header class="ph on-deep" data-scene>
+    <div class="wrap ph__in">
+      <div>
+        <p class="ph__crumb" data-in><a href="/blog/">Blog</a> / {post.data.kind}</p>
+        <h1 data-in style="--d:1">{post.data.title}</h1>
+        <p class="ph__lede" data-in style="--d:2">{post.data.description}</p>
+        <p class="ph__meta" data-in style="--d:3">
+          <span>{date}</span><span>{minutes} min read</span><span>{post.data.author}</span>
+        </p>
+      </div>
+      {
+        post.data.image && (
+          <div class="ph__img" data-in style="--d:2">
+            <img src={post.data.image.src} alt={post.data.image.alt} loading="eager" decoding="async" />
+          </div>
+        )
+      }
     </div>
-  </article>
+  </header>
+
+  <div class="sec art">
+    <div class="wrap art__in">
+      {
+        toc.length > 1 && (
+          <nav class="toc" aria-label="On this page">
+            <p>On this page</p>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <article class="prose art__body"><Content /></article>
+    </div>
+    <div class="wrap art__foot">
+      <a class="btn btn--ghost btn--round art__back" href="/blog/"><span aria-hidden="true">←</span> All notes</a>
+    </div>
+  </div>
+
+  <CtaBand
+    title="Working on something like this?"
+    text="If this note is close to a problem you have, we have probably hit the next one too. Tell us about it."
+    image={{ src: '/img/animated/developer-activity-rafiki.webp', alt: 'Illustration of a developer at work' }}
+    cta={{ label: 'Talk to an engineer', href: '/contact/' }}
+  />
 </Base>
 
 <style>
-  .article {
-    padding-block: var(--s-8) var(--s-9);
+  .rp {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 60;
+    width: 100%;
+    height: 3px;
+    background: var(--signal);
+    transform-origin: left;
+    transform: scaleX(0);
   }
-  header {
+  @supports (animation-timeline: scroll()) {
+    .rp {
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .ph {
+    background:
+      radial-gradient(circle at 85% 20%, rgb(255 106 31 / 0.18), transparent 40%),
+      var(--deep);
+    color: var(--on-deep);
+  }
+  .ph__in {
     display: grid;
-    gap: var(--s-4);
-    padding-bottom: var(--s-6);
-    margin-bottom: var(--s-7);
-    border-bottom: 1px solid var(--ink);
+    gap: var(--s-7);
+    align-items: center;
+    padding-block: var(--s-9) var(--s-8);
   }
-  header a {
-    color: inherit;
+  .ph__crumb {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-deep-muted);
   }
-  h1 {
-    max-width: 14em;
+  .ph__crumb a {
+    color: var(--signal-bright);
+  }
+  .ph h1 {
+    max-width: 15em;
+    margin-top: var(--s-4);
+    font-size: var(--t-2xl);
     font-weight: 800;
-    font-stretch: 72%;
+    font-stretch: 70%;
+    line-height: 0.95;
   }
-  .prose {
-    font-size: 1.125rem;
-    line-height: 1.6;
+  .ph__lede {
+    max-width: 36em;
+    margin-top: var(--s-5);
+    color: var(--on-deep-muted);
+    font-size: var(--t-md);
   }
-  footer {
+  .ph__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-3);
+    gap: var(--s-2);
+    margin-top: var(--s-6);
+  }
+  .ph__meta span {
+    padding: 0.35rem 0.8rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.08);
+    font-size: var(--t-sm);
+  }
+  .ph__img {
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: radial-gradient(circle at 50% 55%, #fff 0 45%, #e9ecf6 80%);
+  }
+  .ph__img img {
+    width: 100%;
+    mix-blend-mode: multiply;
+  }
+  @media (min-width: 60rem) {
+    .ph__in {
+      grid-template-columns: 1.5fr 1fr;
+    }
+  }
+
+  .art__in {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  .art__body {
+    max-width: 44rem;
+  }
+  .toc {
+    padding: var(--s-5);
+    border-radius: var(--r-lg);
+    background: var(--white);
+    box-shadow: var(--shadow);
+  }
+  .toc p {
+    margin-bottom: var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+  }
+  .toc ol {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.1rem;
+    font-size: var(--t-sm);
+  }
+  .toc a {
+    color: inherit;
+  }
+  .toc a:hover {
+    color: var(--signal-text);
+  }
+  .art__foot {
     margin-top: var(--s-8);
-    padding-top: var(--s-6);
-    border-top: 1px solid var(--rule);
+  }
+  .art__back {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  @media (min-width: 60rem) {
+    .art__in {
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: var(--s-9);
+    }
+    .toc {
+      position: sticky;
+      top: calc(var(--hdr, 4rem) + 1.5rem);
+    }
+    .art__foot {
+      padding-left: calc(15rem + var(--s-9));
+    }
   }
 </style>

@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHead from '../components/PageHead.astro';
-import Section from '../components/Section.astro';
+import Fish from '../components/Fish.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { services } from '../data/services';
 import { site } from '../config/site';
 
 const principles = [
@@ -9,98 +10,555 @@ const principles = [
   { name: 'Say what we do not do.', text: 'Where a partner does part of the work, or a job is outside what we are good at, we tell you before you ask.' },
   { name: 'Write it so someone else can take over.', text: 'Code, design files and documents are handed over in a state another engineer could pick up without us.' },
 ];
+const why = [
+  { t: 'End-to-end', d: 'Most companies do software or hardware. We do both, from the circuit board to the app screen, so nothing falls in the gap.' },
+  { t: 'Prototype early', d: 'The riskiest question gets answered first, on a working build, before the big money is spent.' },
+  { t: 'Plain reporting', d: 'Weekly calls, milestone reports and a shared board. No hidden costs and no jargon in place of an answer.' },
+];
+const software = services.filter((s) => s.side === 'software');
+const device = services.filter((s) => s.side !== 'software');
 ---
 
 <Base
-  title="About Ramora Technologies | Embedded Team in Rajkot, India"
-  description="Ramora Technologies is an engineering firm in Rajkot, India, building firmware, Bluetooth devices and apps for product companies overseas. Company details and how we think."
+  title="About Ramora Technologies | Software and Device Engineering in Rajkot, India"
+  description="Ramora Technologies is an engineering company in Rajkot, India, building web platforms, mobile apps, AI features, firmware and connected devices for product companies worldwide."
 >
-  <PageHead
-    label="About"
-    title="We work where hardware meets software."
-    lede="Ramora Technologies is an engineering company in Rajkot, India. Most companies build the device or the software. We build both, because the hard problems are in between."
+  <!-- Hero: the logo's remora gliding through a field of signal rings -->
+  <section class="ah on-deep" data-scene>
+    <div class="ah__rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="ah__fish" aria-hidden="true"><Fish /></div>
+    <div class="wrap ah__in">
+      <p class="eyebrow" data-in>About Ramora</p>
+      <h1 data-in style="--d:1">We work where hardware meets software.</h1>
+      <p class="ah__lede" data-in style="--d:2">
+        An engineering company in Rajkot, India. We build web platforms, mobile apps and AI features, and the connected devices they talk
+        to, for product companies around the world.
+      </p>
+    </div>
+  </section>
+
+  <!-- Who we are, with the team photo -->
+  <section class="sec who" data-scene>
+    <div class="wrap who__in">
+      <figure class="who__photo" data-in>
+        <img src="/img/team.webp" alt="The Ramora Technologies team together in the office" loading="lazy" decoding="async" />
+        <figcaption>The Ramora team, Rajkot</figcaption>
+        <span class="who__badge" aria-hidden="true"><Fish /></span>
+      </figure>
+      <div>
+        <div class="sec__head">
+          <p class="eyebrow" data-in>Who we are</p>
+          <h2 class="h2" data-in style="--d:1">One team for the device, the app and everything between.</h2>
+          <p data-in style="--d:2">
+            Ramora started with one aim: close the gap between complex hardware and software people enjoy using. Today the same team writes
+            firmware, designs boards, builds mobile and web apps, and adds AI where it earns its place.
+          </p>
+          <p data-in style="--d:3">
+            Because the people who build the device sit next to the people who build the app, problems get solved in a conversation, not a
+            ticket queue between two vendors.
+          </p>
+        </div>
+        <a class="btn btn--signal btn--round" href="/work/" data-in style="--d:4">See what we have built <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- What we do: two halves -->
+  <section class="sec sec--white do" data-scene>
+    <div class="wrap">
+      <div class="sec__head sec__head--center">
+        <p class="eyebrow" data-in>What we do</p>
+        <h2 class="h2" data-in style="--d:1">Two kinds of work. Often in the same project.</h2>
+      </div>
+      <div class="do__grid">
+        {
+          [
+            { name: 'Software & AI', img: '/img/animated/programming-amico.webp', alt: 'Illustration of a developer writing code', list: software },
+            { name: 'Device engineering', img: '/img/animated/firmware-pana.webp', alt: 'Illustration of an engineer updating device firmware', list: device },
+          ].map((h, i) => (
+            <article class="do__half" data-in style={`--d:${i + 2}`}>
+              <div class="do__img">
+                <img src={h.img} alt={h.alt} loading="lazy" decoding="async" />
+              </div>
+              <h3>{h.name}</h3>
+              <ul>
+                {h.list.map((s) => (
+                  <li>
+                    <a href={`/services/${s.slug}/`}>
+                      <span>{s.name}</span>
+                      <small>{s.claim}</small>
+                      <b aria-hidden="true">→</b>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Why work with us -->
+  <section class="sec whyw" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>Why work with us</p>
+        <h2 class="h2" data-in style="--d:1">What sets us apart.</h2>
+      </div>
+      <ul class="whyw__grid">
+        {
+          why.map((w, i) => (
+            <li class="card card--lift" data-in style={`--d:${i + 2}`}>
+              <span class="whyw__ic" aria-hidden="true">
+                {i === 0 && (
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="7" width="7" height="10" rx="1.5" />
+                    <rect x="14" y="4" width="7" height="16" rx="1.5" />
+                    <path d="M10 12h4" />
+                  </svg>
+                )}
+                {i === 1 && (
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 3l2.5 5 5.5.8-4 3.9 1 5.5L12 15.6 7 18.2l1-5.5-4-3.9 5.5-.8z" />
+                  </svg>
+                )}
+                {i === 2 && (
+                  <svg viewBox="0 0 24 24">
+                    <path d="M4 5h16v11H8l-4 4z" />
+                    <path d="M8 9h8M8 12h5" />
+                  </svg>
+                )}
+              </span>
+              <h3>{w.t}</h3>
+              <p>{w.d}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Principles, big type on navy -->
+  <section class="sec sec--deep on-deep pr" data-scene>
+    <div class="wrap">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>Principles</p>
+        <h2 class="h2" data-in style="--d:1">Three rules we work by.</h2>
+      </div>
+      <ol class="pr__list">
+        {
+          principles.map((p, i) => (
+            <li data-in style={`--d:${i + 2}`}>
+              <span class="pr__n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.name}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Company facts -->
+  <section class="sec co" data-scene>
+    <div class="wrap co__in">
+      <div class="sec__head">
+        <p class="eyebrow" data-in>Company</p>
+        <h2 class="h2" data-in style="--d:1">The facts.</h2>
+        <p data-in style="--d:2">Visit us, or ask for the paperwork. We are happy to sign an NDA before you share details.</p>
+        <a class="btn btn--ghost btn--round co__btn" href="/contact/" data-in style="--d:3">Find the office</a>
+      </div>
+      <dl class="card co__card" data-in style="--d:2">
+        <div><dt>Legal name</dt><dd>{site.legalName}</dd></div>
+        <div><dt>Founded</dt><dd><span class="tbc">To confirm: year</span></dd></div>
+        <div><dt>Team</dt><dd><span class="tbc">To confirm: number of engineers</span></dd></div>
+        <div><dt>In-house</dt><dd>Web, mobile, AI, firmware, Bluetooth LE, cloud <span class="tbc">To confirm: PCB design</span></dd></div>
+        <div><dt>Office</dt><dd>{site.address.line1}, {site.address.city}, {site.address.region} {site.address.postcode}, {site.address.country}</dd></div>
+        <div><dt>Contact</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a> · {site.phone}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Placeholders the owner still has to fill -->
+  <section class="sec todo-sec" data-scene>
+    <div class="wrap todo-sec__in">
+      <div class="todo">
+        <p class="tbc">To write: from the founder</p>
+        <p>A short note in the first person, 120 to 180 words: why the company was started, and one concrete detail from its first project. Signed with a name.</p>
+      </div>
+      <div class="todo">
+        <p class="tbc">To supply: the team</p>
+        <p>Names, roles and photos of the engineers a client will talk to, and a photo of the bench with the equipment we test on.</p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Work with a team that builds both sides."
+    text="Tell us about the product. We will tell you which parts we would build, and which we would not."
+    image={{ src: '/img/animated/company-pana.webp', alt: 'Illustration of a team meeting around a table' }}
   />
-
-  <Section n="01" label="Company outline">
-    <table class="spec">
-      <tbody>
-        <tr><th scope="row">Legal name</th><td>{site.legalName}</td></tr>
-        <tr><th scope="row">Founded</th><td><span class="tbc">To confirm: year</span></td></tr>
-        <tr><th scope="row">Team</th><td><span class="tbc">To confirm: number of engineers, as of month and year</span></td></tr>
-        <tr><th scope="row">In-house</th><td>Firmware, Bluetooth LE, mobile apps, web and cloud software <span class="tbc">To confirm: hardware and PCB design</span></td></tr>
-        <tr>
-          <th scope="row">Office</th>
-          <td>{site.address.line1}, {site.address.city}, {site.address.region} {site.address.postcode}, {site.address.country}</td>
-        </tr>
-        <tr><th scope="row">Contact</th><td><a href={`mailto:${site.email}`}>{site.email}</a> · {site.phone}</td></tr>
-      </tbody>
-    </table>
-  </Section>
-
-  <Section n="02" label="Principles" title="Three rules we work by.">
-    <ol class="principles">
-      {
-        principles.map((p, i) => (
-          <li>
-            <span class="label">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{p.name}</h3>
-            <p>{p.text}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </Section>
-
-  <Section n="03" label="From the founder">
-    <div class="todo">
-      <p class="tbc">To write</p>
-      <p>
-        A short note from the founder, in the first person, 120 to 180 words: why the company was started, and one
-        concrete detail from its first project. Signed with a name.
-      </p>
-    </div>
-  </Section>
-
-  <Section n="04" label="The team">
-    <div class="todo">
-      <p class="tbc">To supply</p>
-      <p>
-        Names, roles and photos of the engineers a client will actually talk to, and a photo of the bench with the
-        equipment we test on.
-      </p>
-    </div>
-  </Section>
 </Base>
 
 <style>
-  .principles {
+  /* hero */
+  .ah {
+    position: relative;
     display: grid;
-    border-top: 1px solid var(--ink);
+    align-items: end;
+    min-height: min(40rem, 80svh);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 75% 35%, rgb(70 90 255 / 0.2), transparent 45%),
+      var(--deep);
+    color: var(--on-deep);
+    isolation: isolate;
   }
-  .principles li {
+  .ah__in {
+    padding-block: var(--s-9) var(--s-8);
+  }
+  .ah h1 {
+    max-width: 11em;
+    margin-top: var(--s-4);
+    font-size: var(--t-3xl);
+    font-weight: 800;
+    font-stretch: 66%;
+    line-height: 0.88;
+  }
+  .ah__lede {
+    max-width: 36em;
+    margin-top: var(--s-5);
+    color: var(--on-deep-muted);
+    font-size: var(--t-md);
+  }
+  .ah__rings {
+    position: absolute;
+    right: 16%;
+    top: 16%;
+    z-index: -1;
+  }
+  .ah__rings i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8rem;
+    aspect-ratio: 1;
+    border: 1px solid rgb(255 106 31 / 0.5);
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: 0;
+  }
+  .ah__fish {
+    position: absolute;
+    right: 5%;
+    top: 9%;
+    z-index: -1;
+    width: min(30rem, 42vw);
+    color: #fff;
+    opacity: 0.95;
+    filter: drop-shadow(0 0 40px rgb(255 106 31 / 0.35));
+  }
+  .ah__fish :global(svg) {
+    display: block;
+    width: 100%;
+  }
+  @media (max-width: 50rem) {
+    .ah__fish {
+      top: 10%;
+      right: -10%;
+      width: 80vw;
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ah__fish {
+      animation: swim 9s ease-in-out infinite;
+    }
+    .ah__rings i {
+      animation: ring 6s ease-out infinite;
+    }
+    .ah__rings i:nth-child(2) { animation-delay: 1.5s; }
+    .ah__rings i:nth-child(3) { animation-delay: 3s; }
+    .ah__rings i:nth-child(4) { animation-delay: 4.5s; }
+  }
+  @keyframes swim {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(-3rem, 1rem) rotate(-2deg);
+    }
+  }
+  @keyframes ring {
+    0% {
+      opacity: 0.9;
+      scale: 0.4;
+    }
+    100% {
+      opacity: 0;
+      scale: 5;
+    }
+  }
+
+  /* who */
+  .who__in {
     display: grid;
-    gap: var(--s-2);
-    padding: var(--s-5) 0;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .who__photo {
+    position: relative;
+    margin: 0;
+  }
+  .who__photo img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-up);
+  }
+  .who__photo figcaption {
+    margin-top: var(--s-3);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .who__badge {
+    position: absolute;
+    right: -1rem;
+    top: -1.5rem;
+    display: grid;
+    place-items: center;
+    width: 6rem;
+    height: 6rem;
+    padding: 1.1rem;
+    border-radius: 50%;
+    background: var(--deep);
+    color: #fff;
+    box-shadow: 0 0 0 6px var(--paper);
+  }
+  .who__badge :global(svg) {
+    width: 100%;
+  }
+  .who .sec__head p:not(.eyebrow) {
+    margin-top: var(--s-3);
+  }
+  @media (min-width: 56rem) {
+    .who__in {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-9);
+    }
+  }
+
+  /* what we do */
+  .do__grid {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .do__half {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+    padding: var(--s-6);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+  }
+  .do__img {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r);
+    background: radial-gradient(circle at 50% 60%, #fff 0 40%, #e9ecf6 80%);
+  }
+  .do__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 5%;
+  }
+  .do__half h3 {
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+  }
+  .do__half ul {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+  .do__half a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--s-4);
+    padding: var(--s-4) 0;
+    border-top: 1px solid var(--rule);
+    color: inherit;
+    text-decoration: none;
+  }
+  .do__half a span {
+    font-weight: 800;
+  }
+  .do__half a small {
+    grid-column: 1;
+    color: var(--muted);
+  }
+  .do__half a b {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    color: var(--signal-text);
+    transition: transform 300ms var(--ease);
+  }
+  .do__half a:hover b {
+    transform: translateX(6px);
+  }
+  @media (min-width: 56rem) {
+    .do__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* why */
+  .whyw__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--s-5);
+    padding: 0;
+    list-style: none;
+  }
+  .whyw__grid li {
+    display: grid;
+    gap: var(--s-3);
+    align-content: start;
+    padding: var(--s-6);
+  }
+  .whyw__ic {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 14px;
+    background: var(--deep);
+  }
+  .whyw__ic svg {
+    width: 1.5rem;
+    fill: none;
+    stroke: var(--signal-bright);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .whyw__grid h3 {
+    font-size: var(--t-lg);
+    font-weight: 800;
+    font-stretch: 74%;
+  }
+  .whyw__grid p {
+    color: var(--muted);
+  }
+
+  /* principles */
+  .pr__list {
+    display: grid;
+    padding: 0;
+    list-style: none;
+  }
+  .pr__list li {
+    display: grid;
+    gap: var(--s-2) var(--s-6);
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--deep-rule);
+  }
+  .pr__n {
+    font-size: var(--t-2xl);
+    font-weight: 800;
+    font-stretch: 66%;
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--signal-bright);
+  }
+  .pr__list h3 {
+    font-size: var(--t-xl);
+    font-weight: 800;
+    font-stretch: 70%;
+  }
+  .pr__list p {
+    max-width: 36em;
+    color: var(--on-deep-muted);
+  }
+  @media (min-width: 56rem) {
+    .pr__list li {
+      grid-template-columns: 8rem 1fr 1.2fr;
+      align-items: baseline;
+    }
+  }
+
+  /* company */
+  .co__in {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  .co__btn {
+    margin-top: var(--s-5);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .co__card {
+    margin: 0;
+    padding: var(--s-4) var(--s-6);
+  }
+  .co__card div {
+    display: grid;
+    gap: 0.2rem;
+    padding-block: var(--s-4);
     border-bottom: 1px solid var(--rule);
   }
-  .principles p {
+  .co__card div:last-child {
+    border-bottom: 0;
+  }
+  .co__card dt {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--signal-text);
+  }
+  .co__card dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .tbc {
     color: var(--muted);
-    max-width: 36em;
+    font-style: italic;
+    font-weight: 400;
+  }
+  @media (min-width: 56rem) {
+    .co__in {
+      grid-template-columns: 1fr 1.4fr;
+      gap: var(--s-9);
+    }
+    .co__card div {
+      grid-template-columns: 10rem 1fr;
+    }
+  }
+
+  /* owner placeholders */
+  .todo-sec {
+    padding-top: 0;
+  }
+  .todo-sec__in {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--s-4);
   }
   .todo {
     display: grid;
-    gap: var(--s-3);
-    justify-items: start;
-    max-width: 40em;
+    gap: var(--s-2);
     padding: var(--s-5);
-    border: 1px dashed var(--border);
-    color: var(--muted);
-  }
-  @media (min-width: 60rem) {
-    .principles li {
-      grid-template-columns: 3rem 18rem minmax(0, 1fr);
-      gap: var(--s-6);
-      align-items: baseline;
-    }
+    border: 1px dashed var(--muted);
+    border-radius: var(--r);
   }
 </style>

@@ -3,6 +3,9 @@ title: "Estimating battery life for a Bluetooth LE sensor"
 description: "A coin-cell BLE sensor spends almost all of its life asleep. Here is the arithmetic for estimating how long it will last, and the four things that make the real number lower."
 date: 2026-12-02
 kind: "Engineering note"
+image:
+  src: "/img/hero-ble.webp"
+  alt: "Illustration of people and devices linked over a wireless network"
 # Drafted for the new site. An engineer should review the numbers before this goes live.
 ---
 
